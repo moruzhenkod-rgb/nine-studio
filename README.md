@@ -83,10 +83,12 @@ deploy/              настройка сервера: systemd, nginx, скри
 
 ## Сервер (продакшен)
 
-Сайт работает в Docker-контейнере `ninestudio` за общим nginx (сеть `docker_atas-net`):
+Сайт: https://ninestudio.atas-team.com (старый адрес ip87-106-91-54.pbiaas.com перенаправляет сюда).
+Работает в Docker-контейнере `ninestudio` за общим nginx (сеть `docker_atas-net`):
 
 - код: `/srv/nine-studio`, данные: `/srv/nine-studio-data`, настройки: `/srv/nine-studio.env`
 - nginx: блоки `NINE STUDIO` в `/srv/atas/nginx/default.conf`, сертификат Let's Encrypt продлевает контейнер certbot
+- `default.conf` подключён в контейнер nginx как отдельный файл: правьте его так, чтобы файл не пересоздавался (не `sed -i`), иначе nginx увидит изменения только после `docker restart docker-nginx-1`
 
 Обновить сайт после `git push`:
 
