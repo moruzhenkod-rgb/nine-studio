@@ -789,7 +789,8 @@ app.use(express.static(PUBLIC, { extensions: ['html'], index: 'index.html' }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
 
-app.listen(PORT, () => {
+const HOST = process.env.HOST || undefined; // на сервере: 127.0.0.1 — снаружи только через nginx
+app.listen(PORT, HOST, () => {
   console.log(`Nine Studio: http://localhost:${PORT}`);
   telegram.start();
   if (needsSetup()) {
