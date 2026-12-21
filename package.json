@@ -1,0 +1,15 @@
+{
+  "name": "nine-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nine Studio — личный сайт: проекты, отзывы, админ-панель с задачами и Telegram",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "reset-admin": "node scripts/reset-admin.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

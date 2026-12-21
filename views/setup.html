@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Nine Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230b0b0d'/><text x='16' y='23' font-family='Arial' font-weight='900' font-size='19' text-anchor='middle' fill='%23f3f3f1'>N</text></svg>">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/setup.js" defer></script>
+</head>
+<body data-title-key="setup.title" class="login-page">
+  <div class="login-lang">
+    <div class="lang" role="group" data-i18n-aria="lang.switch">
+      <button type="button" class="lang__btn" data-lang="ru">RU</button>
+      <button type="button" class="lang__btn" data-lang="de">DE</button>
+    </div>
+  </div>
+
+  <main class="login">
+    <form class="login__card login__card--wide form" id="setupForm" novalidate>
+      <div class="login__head">
+        <span class="side__mark"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.6-7 10-4-1.4-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <div>
+          <span class="login__brand">Nine Studio</span>
+          <h1 data-i18n="setup.title">Регистрация администратора</h1>
+        </div>
+      </div>
+      <p class="login__lead" data-i18n="setup.lead">Это делается один раз. После регистрации страница исчезнет, и создать второго администратора будет нельзя.</p>
+
+      <label class="field">
+        <span class="field__label" data-i18n="setup.key">Ключ регистрации</span>
+        <input class="input input--mono" type="text" name="key" autocomplete="one-time-code" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" autofocus>
+        <span class="field__hint" data-i18n="setup.keyHint">Ключ напечатан в консоли сервера при запуске. Без него зарегистрироваться нельзя.</span>
+      </label>
+      <div class="setup-tg" id="setupTg" hidden>
+        <span data-i18n="setup.tgHint">Бот уже привязан — ключ можно получить в Telegram.</span>
+        <button type="button" class="btn btn--ghost btn--sm" id="sendKeyBtn" data-i18n="setup.sendKey">Прислать ключ</button>
+      </div>
+
+      <label class="field">
+        <span class="field__label" data-i18n="admin.login">Логин</span>
+        <input class="input" type="text" name="login" autocomplete="username" spellcheck="false" maxlength="32">
+        <span class="field__hint" data-i18n="setup.loginHint">3–32 символа: латиница, цифры, точка, дефис, подчёркивание.</span>
+      </label>
+
+      <label class="field">
+        <span class="field__label" data-i18n="admin.password">Пароль</span>
+        <span class="pass">
+          <input class="input" type="password" name="password" autocomplete="new-password" maxlength="200">
+          <button type="button" class="icon-btn pass__eye" data-toggle-pass aria-pressed="false" data-i18n-aria="admin.show">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </span>
+      </label>
+      <div class="meter" id="pwMeter" data-level="0"><i></i><i></i><i></i><i></i></div>
+      <ul class="rules" id="pwRules">
+        <li data-rule="len" data-i18n="pw.rule.len">Не короче 10 символов</li>
+        <li data-rule="mix" data-i18n="pw.rule.mix">Три вида символов из четырёх: строчные, заглавные, цифры, знаки (или от 16 символов)</li>
+        <li data-rule="login" data-i18n="pw.rule.login">Не содержит логин</li>
+      </ul>
+
+      <label class="field">
+        <span class="field__label" data-i18n="setup.repeat">Повторите пароль</span>
+        <input class="input" type="password" name="repeat" autocomplete="new-password" maxlength="200">
+      </label>
+
+      <p class="form__error" id="setupError" role="alert" hidden></p>
+      <button type="submit" class="btn btn--primary" data-i18n="setup.submit">Зарегистрироваться</button>
+      <a href="/" class="login__back" data-i18n="login.back">Вернуться на сайт</a>
+    </form>
+  </main>
+</body>
+</html>

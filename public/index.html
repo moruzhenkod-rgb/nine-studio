@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nine Studio</title>
+  <meta name="description" content="Nine Studio — senior full-stack разработка: веб, мобильные и десктоп-приложения, цифровые экосистемы и интеграция искусственного интеллекта.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230b0b0d'/><text x='16' y='23' font-family='Arial' font-weight='900' font-size='19' text-anchor='middle' fill='%23f3f3f1'>N</text></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/main.js" defer></script>
+</head>
+<body data-title-key="meta.title">
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#top" class="logo" aria-label="Nine Studio">
+        <span class="logo__text">Nine <b>Studio</b></span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="#top" class="nav__link" data-i18n="nav.home">Главная</a>
+        <a href="#about" class="nav__link" data-i18n="nav.about">Обо мне</a>
+        <a href="#projects" class="nav__link" data-i18n="nav.projects">Проекты</a>
+        <a href="#services" class="nav__link" data-i18n="nav.services">Что я делаю</a>
+        <a href="#reviews" class="nav__link" data-i18n="nav.reviews">Отзывы</a>
+      </nav>
+
+      <div class="header__tools">
+        <div class="lang" role="group" data-i18n-aria="lang.switch">
+          <button type="button" class="lang__btn" data-lang="ru">RU</button>
+          <button type="button" class="lang__btn" data-lang="de">DE</button>
+        </div>
+        <button type="button" class="burger" id="burger" aria-controls="nav" aria-expanded="false" data-i18n-aria="nav.menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Первый экран -->
+    <section class="hero" id="top">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="container hero__inner">
+        <p class="hero__hello" data-i18n="hero.hello">Привет, это</p>
+        <h1 class="hero__title" aria-label="Nine Studio">Nine<br><span>Studio</span></h1>
+        <p class="hero__role"><span class="hero__dot" aria-hidden="true"></span><span data-i18n="hero.role">Senior Full-Stack Developer</span></p>
+        <p class="hero__text" data-i18n="hero.text"></p>
+        <ul class="hero__chips">
+          <li data-i18n="hero.chip.apps">Веб · Мобайл · Десктоп</li>
+          <li data-i18n="hero.chip.eco">Экосистемы под ключ</li>
+          <li data-i18n="hero.chip.ai">Интеграция ИИ</li>
+        </ul>
+        <div class="hero__actions">
+          <a href="#projects" class="btn btn--accent">
+            <span data-i18n="hero.projects">Смотреть проекты</span>
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </a>
+          <button type="button" class="btn btn--outline" data-action="review">
+            <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+            <span data-i18n="hero.review">Оставить отзыв</span>
+          </button>
+        </div>
+      </div>
+      <a href="#projects" class="hero__scroll" data-i18n-aria="hero.scroll"><span></span></a>
+    </section>
+
+    <!-- Обо мне -->
+    <section class="section about" id="about">
+      <div class="container about__grid">
+        <div class="about__text">
+          <div class="section__head">
+            <span class="kicker" data-i18n="about.kicker">Обо мне</span>
+            <h2 class="section__title" data-i18n="about.title">Full-stack разработчик уровня Senior</h2>
+          </div>
+          <p class="about__lead" data-i18n="about.p1"></p>
+          <p data-i18n="about.p2"></p>
+          <ul class="facts">
+            <li class="fact"><b data-i18n="about.f1.title">От идеи до продакшена</b><span data-i18n="about.f1.text"></span></li>
+            <li class="fact"><b data-i18n="about.f2.title">Любая платформа</b><span data-i18n="about.f2.text"></span></li>
+            <li class="fact"><b data-i18n="about.f3.title">ИИ внутри продукта</b><span data-i18n="about.f3.text"></span></li>
+          </ul>
+        </div>
+        <div class="stack">
+          <span class="stack__label" data-i18n="about.stack">Технологии</span>
+            <div class="stack__group">
+              <h3><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg><span>Frontend</span></h3>
+              <ul><li>TypeScript</li><li>React</li><li>Next.js</li><li>Vue</li><li>HTML / CSS</li><li>Tailwind</li></ul>
+            </div>
+            <div class="stack__group">
+              <h3><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/></svg><span>Backend</span></h3>
+              <ul><li>Node.js</li><li>Express</li><li>NestJS</li><li>Python</li><li>REST</li><li>GraphQL</li><li>WebSockets</li></ul>
+            </div>
+            <div class="stack__group">
+              <h3><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><span data-i18n="about.stack.data"></span></h3>
+              <ul><li>PostgreSQL</li><li>MongoDB</li><li>SQLite</li><li>Redis</li></ul>
+            </div>
+            <div class="stack__group">
+              <h3><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span data-i18n="about.stack.apps"></span></h3>
+              <ul><li>React Native</li><li>Electron</li><li>PWA</li><li>Telegram Mini Apps</li></ul>
+            </div>
+            <div class="stack__group">
+              <h3><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span data-i18n="about.stack.ai"></span></h3>
+              <ul><li>OpenAI</li><li>Claude</li><li data-i18n="about.stack.agents">LLM-агенты</li><li>RAG</li><li>Whisper</li><li>Vision</li></ul>
+            </div>
+            <div class="stack__group">
+              <h3><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.6-8A6 6 0 0118 8.5a4.5 4.5 0 01-.5 9.5H7z"/></svg><span>DevOps</span></h3>
+              <ul><li>Docker</li><li>CI/CD</li><li>Linux</li><li>Nginx</li><li>Cloud</li></ul>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Проекты -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section__head">
+          <span class="kicker" data-i18n="projects.kicker">Портфолио</span>
+          <h2 class="section__title" data-i18n="projects.title">Проекты</h2>
+        </div>
+        <div class="projects" id="projectList" aria-busy="true">
+          <div class="project project--skeleton"></div>
+          <div class="project project--skeleton"></div>
+          <div class="project project--skeleton"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Направления -->
+    <section class="section section--alt" id="services">
+      <div class="container">
+        <div class="section__head">
+          <span class="kicker" data-i18n="services.kicker">Направления</span>
+          <h2 class="section__title" data-i18n="services.title">Что я делаю</h2>
+        </div>
+        <div class="services">
+          <article class="service">
+            <span class="service__num">01</span>
+            <span class="service__icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></span>
+            <h3 data-i18n="services.web.title"></h3>
+            <p data-i18n="services.web.text"></p>
+          </article>
+          <article class="service">
+            <span class="service__num">02</span>
+            <span class="service__icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="10" rx="2"/><path d="M5 19h7M8.5 15v4"/><rect x="16" y="8" width="6" height="12" rx="1.5"/></svg></span>
+            <h3 data-i18n="services.apps.title"></h3>
+            <p data-i18n="services.apps.text"></p>
+          </article>
+          <article class="service service--accent">
+            <span class="service__num">03</span>
+            <span class="service__icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+            <h3 data-i18n="services.ai.title"></h3>
+            <p data-i18n="services.ai.text"></p>
+          </article>
+          <article class="service">
+            <span class="service__num">04</span>
+            <span class="service__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5l3.7 3.7M17.5 6.5l-3.7 3.7M6.5 17.5l3.7-3.7M17.5 17.5l-3.7-3.7"/></svg></span>
+            <h3 data-i18n="services.eco.title"></h3>
+            <p data-i18n="services.eco.text"></p>
+          </article>
+          <article class="service">
+            <span class="service__num">05</span>
+            <span class="service__icon"><svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.8 11.7c-.9.4-.9 1.4 0 1.7l4.6 1.4 1.8 5.5c.2.7 1.1.9 1.6.4l2.6-2.4 4.8 3.5c.7.5 1.6.1 1.8-.7L22.9 6c.3-1.1-.5-1.9-1.4-1.5z"/></svg></span>
+            <h3 data-i18n="services.bots.title"></h3>
+            <p data-i18n="services.bots.text"></p>
+          </article>
+          <article class="service">
+            <span class="service__num">06</span>
+            <span class="service__icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.4-3.4 8.3-8 9-4.6-.7-8-4.6-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <h3 data-i18n="services.backend.title"></h3>
+            <p data-i18n="services.backend.text"></p>
+          </article>
+        </div>
+
+        <div class="process">
+          <h3 class="process__title" data-i18n="process.title">Как я работаю</h3>
+          <ol class="process__steps">
+            <li><span>01</span><b data-i18n="process.s1.title"></b><p data-i18n="process.s1.text"></p></li>
+            <li><span>02</span><b data-i18n="process.s2.title"></b><p data-i18n="process.s2.text"></p></li>
+            <li><span>03</span><b data-i18n="process.s3.title"></b><p data-i18n="process.s3.text"></p></li>
+            <li><span>04</span><b data-i18n="process.s4.title"></b><p data-i18n="process.s4.text"></p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <div>
+            <span class="kicker" data-i18n="reviews.kicker">Отзывы</span>
+            <h2 class="section__title" data-i18n="reviews.title">Что говорят люди</h2>
+          </div>
+          <button type="button" class="btn btn--accent" data-action="review">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span data-i18n="reviews.add">Оставить отзыв</span>
+          </button>
+        </div>
+        <div class="reviews" id="reviewList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="logo__text">Nine <b>Studio</b></span>
+      <span>© <span id="year"></span> Nine Studio · <span data-i18n="footer.rights">Все права защищены.</span></span>
+    </div>
+  </footer>
+
+  <!-- Галерея скриншотов -->
+  <dialog class="gallery" id="gallery">
+    <div class="gallery__bar">
+      <b id="galleryTitle"></b>
+      <span id="galleryCount"></span>
+      <button type="button" class="gallery__btn" id="galleryClose" data-i18n-aria="gallery.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="gallery__stage">
+      <button type="button" class="gallery__btn gallery__nav gallery__nav--prev" id="galleryPrev" data-i18n-aria="gallery.prev">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <img id="galleryImg" alt="">
+      <button type="button" class="gallery__btn gallery__nav gallery__nav--next" id="galleryNext" data-i18n-aria="gallery.next">
+        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Окно отзыва: шаг 1 — имя гостя, шаг 2 — сам отзыв, шаг 3 — спасибо -->
+  <dialog class="modal" id="reviewDialog">
+    <div class="modal__box">
+      <button type="button" class="modal__close" data-close data-i18n-aria="review.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <form class="modal__step" id="guestStep" novalidate>
+        <h2 data-i18n="review.loginTitle">Как вас зовут?</h2>
+        <p class="modal__text" data-i18n="review.loginText"></p>
+        <input class="input" name="name" maxlength="40" autocomplete="name" data-i18n-placeholder="review.name" required>
+        <p class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn--accent btn--block" data-i18n="review.continue">Продолжить</button>
+      </form>
+
+      <form class="modal__step" id="reviewStep" novalidate hidden>
+        <h2 data-i18n="review.title">Ваш отзыв</h2>
+        <p class="modal__text"><span data-i18n="review.as">Вы пишете как</span> <b id="guestName"></b> · <button type="button" class="link-btn" id="changeName" data-i18n="review.notYou">Сменить имя</button></p>
+        <fieldset class="stars" id="stars">
+          <legend data-i18n="review.rating">Оценка</legend>
+          <div class="stars__row"></div>
+        </fieldset>
+        <label class="field">
+          <span class="field__label" data-i18n="review.text">Текст отзыва</span>
+          <textarea class="input" name="text" rows="4" maxlength="1000" data-i18n-placeholder="review.textPh"></textarea>
+        </label>
+        <p class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn--accent btn--block" data-i18n="review.send">Отправить</button>
+      </form>
+
+      <div class="modal__step modal__step--center" id="thanksStep" hidden>
+        <span class="thanks-icon"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <h2 data-i18n="review.thanksTitle">Спасибо!</h2>
+        <p class="modal__text" data-i18n="review.thanks"></p>
+        <button type="button" class="btn btn--outline btn--block" data-close data-i18n="review.close">Закрыть</button>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>
