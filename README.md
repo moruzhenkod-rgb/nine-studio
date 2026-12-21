@@ -80,3 +80,18 @@ public/              публичный сайт, стили, скрипты, п
 scripts/             служебные команды
 deploy/              настройка сервера: systemd, nginx, скрипт установки
 ```
+
+## Сервер (продакшен)
+
+Сайт работает в Docker-контейнере `ninestudio` за общим nginx (сеть `docker_atas-net`):
+
+- код: `/srv/nine-studio`, данные: `/srv/nine-studio-data`, настройки: `/srv/nine-studio.env`
+- nginx: блоки `NINE STUDIO` в `/srv/atas/nginx/default.conf`, сертификат Let's Encrypt продлевает контейнер certbot
+
+Обновить сайт после `git push`:
+
+```bash
+cd /srv/nine-studio && git pull && docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+`deploy/setup-server.sh` — для чистого сервера без своего nginx; на сервере с общим nginx не запускать.
