@@ -32,7 +32,10 @@ if (needsSetup()) announceSetupKey();
 
 const app = express();
 app.disable('x-powered-by');
-if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY); // за nginx/Cloudflare: 1
+if (process.env.TRUST_PROXY) { // за nginx/Cloudflare: 1 (число прокси) или список адресов
+  const tp = process.env.TRUST_PROXY.trim();
+  app.set('trust proxy', /^\d+$/.test(tp) ? Number(tp) : tp);
+}
 app.use(security.headers);
 app.use('/api', security.sameOrigin);
 // Обычные запросы — маленькие; загрузка скриншотов (base64) — до 12 МБ

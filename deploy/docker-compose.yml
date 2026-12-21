@@ -1,0 +1,26 @@
+# Nine Studio на сервере с общим nginx в Docker (сеть docker_atas-net).
+# Запуск из папки репозитория:  docker compose -f deploy/docker-compose.yml up -d --build
+services:
+  ninestudio:
+    build: ..
+    container_name: ninestudio
+    restart: unless-stopped
+    env_file: /srv/nine-studio.env
+    environment:
+      PORT: "3000"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+    volumes:
+      - /srv/nine-studio-data:/data
+    networks:
+      - atas-net
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+
+networks:
+  atas-net:
+    external: true
+    name: docker_atas-net
