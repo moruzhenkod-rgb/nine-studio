@@ -13,10 +13,12 @@ services:
       BOOKING_URL: http://ninestudio-booking:3001
       SALES_URL: http://ninestudio-sales:3002
       STATUS_URL: http://ninestudio-status:3003
+      DOCS_URL: http://ninestudio-docs:3004
     volumes:
       - /srv/nine-studio-data:/data
     networks:
       - atas-net
+      - docs-net
     security_opt:
       - no-new-privileges:true
     read_only: true
@@ -112,12 +114,29 @@ services:
     mem_limit: 128m
     cpus: 0.25
 
+  # Демо «Чат по документам»: модели внутри образа, выхода в интернет у контейнера нет
+  docs:
+    build: ../demos/docs/api
+    container_name: ninestudio-docs
+    restart: unless-stopped
+    networks:
+      - docs-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    mem_limit: 1200m
+    cpus: 2
+
 volumes:
   sales-mongo:
   status-data:
 
 networks:
   sales-net:
+    internal: true
+  docs-net:
     internal: true
   atas-net:
     external: true

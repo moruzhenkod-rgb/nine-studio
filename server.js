@@ -46,6 +46,8 @@ const SALES = process.env.SALES_URL || 'http://127.0.0.1:3002';
 app.get('/api/sales/:name', proxy.forward(SALES));
 const STATUS = process.env.STATUS_URL || 'http://127.0.0.1:3003';
 app.all('/api/status/:name', proxy.forward(STATUS));
+const DOCS = process.env.DOCS_URL || 'http://127.0.0.1:3004';
+app.all('/api/docs/:name', proxy.forward(DOCS));
 // Обычные запросы — маленькие; загрузка скриншотов (base64) — до 12 МБ
 const smallJson = express.json({ limit: '50kb' });
 const bigJson = express.json({ limit: '12mb' });

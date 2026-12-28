@@ -23,3 +23,4 @@ demos/status/api/*.db*
 .venv/
 __pycache__/
 .pytest_cache/
+demos/docs/api/models/

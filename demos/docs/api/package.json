@@ -1,0 +1,18 @@
+{
+  "name": "zitat-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.ts",
+    "models": "node --disable-warning=ExperimentalWarning src/download.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "^0.3.0",
+    "onnxruntime-node": "^1.31.1"
+  }
+}

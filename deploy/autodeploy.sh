@@ -14,8 +14,8 @@ PAUSE=${PAUSE:-3}
 NGINX=${NGINX:-docker-nginx-1}
 # Иначе у образа каждый раз новый номер и перезапускаются даже неизменённые демо
 export BUILDX_NO_DEFAULT_ATTESTATIONS=1
-SERVICES=(ninestudio booking sales status)
-PATHS=(/ /api/projects /releases/ /demos/konfigurator/ /demos/cafe/ /demos/booking/ /demos/sales/ /demos/status/)
+SERVICES=(ninestudio booking sales status docs)
+PATHS=(/ /api/projects /releases/ /demos/konfigurator/ /demos/cafe/ /demos/booking/ /demos/sales/ /demos/status/ /demos/docs/)
 
 compose() { docker compose -f "$REPO/deploy/docker-compose.yml" "$@"; }
 container() { [ "$1" = ninestudio ] && echo ninestudio || echo "ninestudio-$1"; }
@@ -89,12 +89,19 @@ main() {
   if [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no)" ]; then say "В $REPO есть ручные правки, не обновляю"; return 1; fi
   if ! git -C "$REPO" merge-base --is-ancestor "$old" "$new"; then say "Версия ${new:0:7} не продолжает текущую, не обновляю"; return 1; fi
 
+  # Каждую версию ставит её собственный скрипт: он знает о новых сервисах
+  if [ -z "${NS_STAGE:-}" ] && git -C "$REPO" show "$new:deploy/autodeploy.sh" >"$STATE/next.sh" 2>/dev/null; then
+    NS_STAGE=1 exec bash "$STATE/next.sh"
+  fi
+
   started=$SECONDS
   say "Обновляю ${old:0:7} -> ${new:0:7}"
   # Метка ставится до сборки: образ без метки Docker удаляет сразу.
   # Если прошлый запуск оборвался, метки уже указывают на рабочую версию
   if [ ! -f "$STATE/busy" ]; then
     for s in "${SERVICES[@]}"; do
+      # У нового сервиса прошлого образа ещё нет
+      docker image inspect "deploy-$s:latest" >/dev/null 2>&1 || { [ "$s" != ninestudio ] && continue; }
       docker tag "deploy-$s:latest" "deploy-$s:previous" || { say "Нет образа $s, не обновляю"; return 1; }
     done
     touch "$STATE/busy"
@@ -103,7 +110,7 @@ main() {
 
   if ! compose build -q "${SERVICES[@]}" || ! starts; then
     # Сайт при этом не трогали: работает прошлая версия
-    for s in "${SERVICES[@]}"; do docker tag "deploy-$s:previous" "deploy-$s:latest"; done
+    for s in "${SERVICES[@]}"; do docker tag "deploy-$s:previous" "deploy-$s:latest" 2>/dev/null; done
     git -C "$REPO" reset -q --hard "$old"
     echo "$new" >"$STATE/failed"
     rm -f "$STATE/busy"
@@ -115,6 +122,11 @@ main() {
   cp -p "$DATA/db.json" "$DATA/db.json.auto-$(date +%Y%m%d-%H%M%S)"
   ls -1t "$DATA"/db.json.auto-* | tail -n +11 | xargs -r rm -f --
 
+  # После отката ждём только то, что работало до обновления
+  local p s_ok=() p_ok=()
+  for s in "${SERVICES[@]}"; do docker inspect "$(container "$s")" >/dev/null 2>&1 && s_ok+=("$s"); done
+  for p in "${PATHS[@]}"; do curl -fsS -m 10 -o /dev/null "$SITE$p" 2>/dev/null && p_ok+=("$p"); done
+
   if switch && healthy; then
     echo "$new" >"$STATE/current"
     rm -f "$STATE/busy"
@@ -124,9 +136,11 @@ main() {
   fi
 
   say "Версия ${new:0:7} не заработала, возвращаю ${old:0:7}"
-  for s in "${SERVICES[@]}"; do docker tag "deploy-$s:previous" "deploy-$s:latest"; done
+  for s in "${SERVICES[@]}"; do docker tag "deploy-$s:previous" "deploy-$s:latest" 2>/dev/null; done
   git -C "$REPO" reset -q --hard "$old"
   echo "$new" >"$STATE/failed"
+  SERVICES=("${s_ok[@]}")
+  PATHS=("${p_ok[@]}")
   switch
   rm -f "$STATE/busy"
   if healthy; then record "$new" rolled_back $((SECONDS - started)); say "Прошлая версия работает"; else record "$new" broken $((SECONDS - started)); say "ВНИМАНИЕ: прошлая версия тоже не отвечает"; fi

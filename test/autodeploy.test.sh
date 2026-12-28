@@ -40,6 +40,9 @@ put crash; is "падает на настоящей базе" "$(run) $(cat "$T/
 put v3; is "исправление" "$(run) $(cat "$T/img/run")" "0 v3"
 git -C "$REPO" reset -q --hard "$(cat "$STATE/current")"; put v5; touch "$STATE/busy"; echo v3 >"$T/img/previous"; echo half >"$T/img/latest"; git -C "$T/src" rev-parse HEAD >/dev/null
 is "после обрыва" "$(run) $(cat "$T/img/run") $(cat "$T/img/previous") $([ -f "$STATE/busy" ]; echo $?)" "0 v5 v3 1"
+# Новая версия ставится своим скриптом
+mkdir -p "$T/src/deploy"; sed "s/say \"Готово за/say \"Новый скрипт: готово за/" "$ROOT/deploy/autodeploy.sh" >"$T/src/deploy/autodeploy.sh"; put v6
+is "свой скрипт версии" "$(run) $(cat "$T/img/run") $(grep -c "Новый скрипт" "$T/log")" "0 v6 1"
 echo правка > "$REPO/version"; put v4; is "ручные правки не затираются" "$(run) $(cat "$REPO/version")" "1 правка"
 is "копии базы" "$(ls "$DATA" | grep -c auto-)" "$(ls "$DATA" | grep auto- | sort -u | wc -l | tr -d ' ')"
 [ $fail = 0 ] || { cat "$T/log"; exit 1; }

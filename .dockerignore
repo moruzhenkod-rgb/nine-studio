@@ -1,6 +1,7 @@
 **/node_modules
 **/.venv
 public/demos
+demos/docs/api/models
 data
 .env
 .env.*

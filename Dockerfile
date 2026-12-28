@@ -25,6 +25,11 @@ COPY demos/status/web/package.json demos/status/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY demos/status/web ./
 RUN npm run build
+WORKDIR /src/demos/docs/web
+COPY demos/docs/web/package.json demos/docs/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY demos/docs/web ./
+RUN npm run build
 
 FROM node:22-alpine
 ENV NODE_ENV=production
