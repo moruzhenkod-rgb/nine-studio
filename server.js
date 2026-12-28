@@ -794,6 +794,23 @@ app.get('/setup', (req, res) => {
   res.sendFile(path.join(VIEWS, 'setup.html'));
 });
 
+// Демо-проект «Кафе в Telegram»: заказы и свой бот. Если он не запустится, сайт работает дальше
+try {
+  const { createCafe } = require('./demos/cafe/server/index.ts');
+  app.use('/api/cafe', createCafe({
+    secret: SECRET,
+    url: process.env.CAFE_URL || 'https://ninestudio.atas-team.com/demos/cafe/',
+    botToken: process.env.CAFE_BOT_TOKEN,
+    telegramApi: process.env.TELEGRAM_API_BASE,
+  }));
+} catch (e) { console.warn('Кафе не запустилось:', e.message); }
+// Веб-версия Telegram открывает приложение во фрейме — разрешаем это только ей и только здесь
+app.use('/demos/cafe', (req, res, next) => {
+  res.removeHeader('X-Frame-Options');
+  res.setHeader('Content-Security-Policy', String(res.getHeader('Content-Security-Policy')).replace("frame-ancestors 'none'", 'frame-ancestors https://web.telegram.org'));
+  next();
+});
+
 app.use(express.static(PUBLIC, { extensions: ['html'], index: 'index.html' }));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));

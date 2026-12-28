@@ -5,6 +5,11 @@ COPY demos/konfigurator/package.json demos/konfigurator/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY demos/konfigurator ./
 RUN npm test && npm run build
+WORKDIR /src/demos/cafe
+COPY demos/cafe/package.json demos/cafe/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY demos/cafe ./
+RUN npm test && npm run build
 
 FROM node:22-alpine
 ENV NODE_ENV=production
@@ -15,6 +20,9 @@ COPY lib ./lib
 COPY public ./public
 COPY --from=demos /src/public/demos ./public/demos
 COPY views ./views
+COPY demos/cafe/package.json ./demos/cafe/
+COPY demos/cafe/server ./demos/cafe/server
+COPY demos/cafe/shared ./demos/cafe/shared
 COPY scripts ./scripts
 COPY server.js ./
 RUN mkdir -p /data && chown node:node /data

@@ -103,9 +103,10 @@ cd /srv/nine-studio && git pull && docker compose -f deploy/docker-compose.yml u
 Исходники лежат в `demos/`, собранные файлы попадают в `public/demos/` (в git их нет: Docker собирает их сам, прогоняя тесты).
 
 - `demos/konfigurator` — KORPUS, 3D-конфигуратор мебели (Vue 3, TypeScript, Tailwind, Three.js). Адрес: `/demos/konfigurator/`. Расчёт деталей и цены — в `src/model.ts`, сцена — в `src/scene.ts`.
+- `demos/cafe` — PAUZA, Telegram Mini App для кафе (React, TypeScript, Express). Адрес: `/demos/cafe/`, API: `/api/cafe`. Меню и цены — `shared/menu.ts` (общие для приложения и сервера), заказы и бот — `server/`. Заказы живут в памяти два часа. Бот подключается на сервере: `bash deploy/connect-cafe-bot.sh`.
 
 ```
-cd demos/konfigurator
+cd demos/konfigurator   # или demos/cafe
 npm install
 npm run dev      # разработка
 npm test         # тесты расчёта
