@@ -1285,6 +1285,38 @@
     wrong_password: 'adm.pw.err.wrong', pw_short: 'pw.err.short', pw_simple: 'pw.err.simple',
     pw_common: 'pw.err.common', pw_login: 'pw.err.login', pw_long: 'pw.err.long',
   };
+  /* ---------- Impressum и Datenschutz ---------- */
+  const legalForm = $('#legalForm');
+  let legalOn = false;
+  const LEGAL = ['name', 'street', 'city', 'country', 'email', 'phone', 'vat'];
+  const field = (name) => legalForm.elements.namedItem(name);
+  function renderLegal() {
+    $('#legalPill').className = `pill ${legalOn ? 'is-on' : 'is-warn'}`;
+    $('#legalPill').textContent = t(legalOn ? 'adm.legal.on' : 'adm.legal.off');
+    $('#legalLinks').hidden = !legalOn;
+    const err = $('#legalError');
+    if (!err.hidden) err.textContent = t(err.dataset.key);
+  }
+  const fillLegal = (owner) => {
+    legalOn = Boolean(owner);
+    LEGAL.forEach((k) => { field(k).value = owner ? owner[k] : k === 'country' ? 'Deutschland' : ''; });
+    renderLegal();
+  };
+  api('/api/admin/legal').then(fillLegal).catch(() => {});
+  document.addEventListener('langchange', renderLegal);
+  legalForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#legalError').hidden = true;
+    try {
+      fillLegal(await api('/api/admin/legal', { method: 'PUT', body: Object.fromEntries(LEGAL.map((k) => [k, field(k).value])) }));
+      toast(legalOn ? 'adm.legal.saved' : 'adm.legal.removed');
+    } catch (e2) {
+      const name = LEGAL.find((k) => e2.code === `invalid_${k}`);
+      showFormError($('#legalError'), name ? `adm.legal.err.${name}` : 'adm.error.generic');
+      if (name) field(name).focus();
+    }
+  });
+
   const pwForm = $('#pwForm');
   pwForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1432,7 +1464,7 @@
     const actions = [
       ['plus', t('adm.task.new'), () => openTaskDialog(), 'N'],
       ['bulb', t('adm.cmd.newIdea'), () => focusIdea(), 'I'],
-      ['globe', t('adm.cmd.lang'), () => applyLang(lang() === 'ru' ? 'de' : 'ru'), ''],
+      ['globe', t('adm.cmd.lang'), () => applyLang(lang() === 'ru' ? 'de' : 'ru', true), ''],
       ['site', t('adm.nav.site'), () => window.open('/', '_blank'), ''],
       ['out', t('adm.nav.logout'), logout, ''],
     ];

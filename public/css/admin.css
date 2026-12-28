@@ -700,3 +700,7 @@ select.input { cursor: pointer; }
 /* Направления проекта */
 .areas { border: 0; padding: 0; margin: 0; min-width: 0; }
 .areas__list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 8px; }
+
+.legal-links { display: flex; gap: 18px; margin: 0; }
+.legal-links[hidden] { display: none; }
+.legal-links a { text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }

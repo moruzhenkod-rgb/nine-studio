@@ -438,6 +438,46 @@
     <section class="view" data-view="settings" hidden>
       <div class="settings">
         <div class="stack">
+        <form class="card form" id="legalForm" novalidate>
+          <div class="card__head"><h3 data-i18n="adm.legal.title">Impressum и Datenschutz</h3><span class="pill" id="legalPill"></span></div>
+          <p class="field__hint" data-i18n="adm.legal.hint"></p>
+          <label class="field">
+            <span class="field__label" data-i18n="adm.legal.name"></span>
+            <input class="input" type="text" name="name" autocomplete="name">
+          </label>
+          <label class="field">
+            <span class="field__label" data-i18n="adm.legal.street"></span>
+            <input class="input" type="text" name="street" autocomplete="street-address">
+          </label>
+          <label class="field">
+            <span class="field__label" data-i18n="adm.legal.city"></span>
+            <input class="input" type="text" name="city" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field__label" data-i18n="adm.legal.country"></span>
+            <input class="input" type="text" name="country" autocomplete="country-name">
+          </label>
+          <label class="field">
+            <span class="field__label" data-i18n="adm.legal.email"></span>
+            <input class="input" type="email" name="email" autocomplete="email">
+          </label>
+          <label class="field">
+            <span class="field__label" data-i18n="adm.legal.phone"></span>
+            <input class="input" type="tel" name="phone" autocomplete="tel">
+            <span class="field__hint" data-i18n="adm.legal.phoneHint"></span>
+          </label>
+          <label class="field">
+            <span class="field__label" data-i18n="adm.legal.vat"></span>
+            <input class="input" type="text" name="vat" autocomplete="off">
+            <span class="field__hint" data-i18n="adm.legal.vatHint"></span>
+          </label>
+          <p class="form__error" id="legalError" role="alert" hidden></p>
+          <p class="legal-links" id="legalLinks" hidden><a href="/impressum" target="_blank">Impressum</a> <a href="/datenschutz" target="_blank">Datenschutz</a></p>
+          <div class="form__actions">
+            <button type="submit" class="btn btn--primary" data-i18n="adm.legal.save"></button>
+          </div>
+        </form>
+
         <form class="card form" id="pwForm" novalidate>
           <div class="card__head"><h3 data-i18n="adm.pw.title">Сменить пароль</h3></div>
           <label class="field">

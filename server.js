@@ -31,6 +31,7 @@ function announceSetupKey() {
 }
 if (needsSetup()) announceSetupKey();
 
+const legal = require('./lib/legal');
 const app = express();
 app.disable('x-powered-by');
 if (process.env.TRUST_PROXY) { // за nginx/Cloudflare: 1 (число прокси) или список адресов
@@ -312,6 +313,16 @@ app.get('/api/admin/visits', (req, res) => {
   if (!visits) return res.status(503).json({ error: 'visits_off' });
   const days = [1, 7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
   return res.json(visits.report(days));
+});
+
+// Impressum и Datenschutz: данные владельца
+app.get('/api/admin/legal', (req, res) => res.json(db.load().legal || null));
+app.put('/api/admin/legal', (req, res) => {
+  const { owner, error } = legal.clean(req.body);
+  if (error) return res.status(400).json({ error: `invalid_${error}` });
+  db.load().legal = owner;
+  db.save();
+  return res.json(owner);
 });
 
 app.get('/api/admin/me', (req, res) => res.json({ login: db.load().admin.login }));
@@ -859,6 +870,17 @@ app.use('/demos/cafe', (req, res, next) => {
   res.setHeader('Content-Security-Policy', String(res.getHeader('Content-Security-Policy')).replace("frame-ancestors 'none'", 'frame-ancestors https://web.telegram.org'));
   next();
 });
+
+// Пока данные владельца не заполнены, этих страниц нет, и ссылки на них скрыты
+app.get('/api/legal', (req, res) => { noStore(res); res.json({ ready: Boolean(db.load().legal) }); });
+for (const name of legal.PAGES) {
+  app.get(`/${name}`, (req, res, next) => {
+    const owner = db.load().legal;
+    if (!owner) return next();
+    noStore(res);
+    return res.type('html').send(legal.render(name, owner));
+  });
+}
 
 app.use(express.static(PUBLIC, { extensions: ['html'], index: 'index.html' }));
 

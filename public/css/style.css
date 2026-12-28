@@ -317,3 +317,24 @@ textarea.input { resize: vertical; min-height: 110px; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Impressum и Datenschutz */
+.footer__legal { display: flex; gap: 20px; }
+.footer__legal[hidden] { display: none; }
+.footer__legal a, .legal-page .footer__inner > a { padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; }
+.footer__legal a:hover, .legal-page .footer a:hover { color: var(--text); }
+.modal__note { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.modal__note a { text-decoration: underline; text-underline-offset: 2px; }
+.legal-head { border-bottom: 1px solid var(--line); }
+.legal-head__inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.legal { padding: clamp(36px, 6vw, 72px) 0 72px; }
+.legal article { max-width: 68ch; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
+html[lang="de"] .legal article[lang="ru"], html[lang="ru"] .legal article[lang="de"] { display: none; }
+.legal h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 900; letter-spacing: -.03em; line-height: 1.05; margin-bottom: 24px; hyphens: auto; }
+.legal h2 { font-size: 22px; margin: 40px 0 10px; }
+.legal p, .legal li { margin: 0 0 12px; }
+.legal ul { margin: 0; padding-left: 20px; }
+.legal address { font-style: normal; margin-bottom: 12px; }
+.legal article a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.legal__date { color: var(--muted); margin-top: 40px !important; }
+.legal-page .footer__legal { margin-left: auto; }

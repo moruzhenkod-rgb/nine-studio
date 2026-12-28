@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   links.forEach((a) => { const s = $(a.getAttribute('href')); if (s) spy.observe(s); });
 
   $('#year').textContent = new Date().getFullYear();
+  fetch('/api/legal').then((r) => r.json()).then(({ ready }) => $$('[data-legal]').forEach((x) => { x.hidden = !ready; })).catch(() => {});
 
   // Скрытый вход в админку: три быстрых клика по логотипу (на телефоне — долгое нажатие)
   const logo = $('.logo');

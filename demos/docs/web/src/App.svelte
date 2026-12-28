@@ -149,7 +149,7 @@
 
 <header>
   <span class="brand">ZITAT</span>
-  <span class="demo">{t.demo}</span>
+  <a class="demo" href="/#projects">{t.demo}</a>
   <div class="lang" role="group" aria-label={t.lang}>
     {#each ['ru', 'de'] as const as l}<button type="button" aria-pressed={lang === l} onclick={() => setLang(l)}>{l.toUpperCase()}</button>{/each}
   </div>

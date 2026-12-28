@@ -13,7 +13,7 @@ small, .small { font-size: 14px; color: var(--muted); }
 
 header { display: flex; align-items: center; gap: 16px; padding: 12px 24px; }
 .brand { font-weight: 800; font-size: 19px; letter-spacing: .01em; background: linear-gradient(transparent 42%, var(--mark) 42% 92%, transparent 92%); padding: 0 3px; }
-.demo { color: var(--muted); font-size: 14px; }
+.demo { color: var(--muted); font-size: 14px; text-underline-offset: 3px; padding: 6px 0; }
 .lang { margin-left: auto; display: flex; }
 .lang button { min-width: 44px; min-height: 40px; border: 0; background: none; font-weight: 600; color: var(--muted); border-radius: 8px; }
 .lang [aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }

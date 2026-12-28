@@ -80,6 +80,12 @@ const I18N = {
     'review.err.generic': 'Что-то пошло не так. Попробуйте ещё раз.',
 
     'footer.rights': 'Все права защищены.',
+    'footer.privacy': 'Защита данных',
+    'legal.home': 'На главную',
+    'legal.impressum.title': 'Impressum — Nine Studio',
+    'legal.datenschutz.title': 'Защита данных — Nine Studio',
+    'review.note': 'После проверки имя и отзыв увидят все. Владельцу сайта он придёт в Telegram.',
+    'review.noteLink': 'Подробнее о данных',
 
     'nf.title': 'Страница не найдена',
     'nf.text': 'Такой страницы нет. Вернитесь на главную.',
@@ -526,6 +532,29 @@ const I18N = {
     'adm.tg.cmdStats': 'короткая сводка',
     'adm.tg.note': 'Текст без команды бот тоже примет — и спросит кнопками, куда его сохранить. Сроки он понимает так: сегодня, завтра, в пятницу, 25.12, в 15:30, в 7 вечера, через 2 часа. Шпаргалка закреплена в чате с ботом, частые команды — кнопками внизу.',
 
+    'adm.legal.title': 'Impressum и Datenschutz',
+    'adm.legal.on': 'На сайте',
+    'adm.legal.off': 'Не заполнено',
+    'adm.legal.hint': 'Эти данные увидят все посетители. Пока их нет, страниц на сайте тоже нет.',
+    'adm.legal.name': 'Имя и фамилия',
+    'adm.legal.street': 'Улица и дом',
+    'adm.legal.city': 'Индекс и город',
+    'adm.legal.country': 'Страна',
+    'adm.legal.email': 'Почта',
+    'adm.legal.phone': 'Телефон',
+    'adm.legal.phoneHint': 'Не обязательно, но лучше указать: кроме почты нужен ещё один быстрый способ связи.',
+    'adm.legal.vat': 'Номер USt-IdNr.',
+    'adm.legal.vatHint': 'Только если он у вас есть. Обычный налоговый номер сюда не пишите.',
+    'adm.legal.save': 'Сохранить и показать на сайте',
+    'adm.legal.saved': 'Страницы на сайте',
+    'adm.legal.removed': 'Страницы сняты с сайта',
+    'adm.legal.err.name': 'Укажите имя и фамилию.',
+    'adm.legal.err.street': 'Укажите улицу и номер дома.',
+    'adm.legal.err.city': 'Укажите индекс и город.',
+    'adm.legal.err.country': 'Укажите страну.',
+    'adm.legal.err.email': 'Проверьте адрес почты.',
+    'adm.legal.err.phone': 'Проверьте номер телефона.',
+    'adm.legal.err.vat': 'Номер выглядит как DE123456789.',
     'adm.pw.title': 'Сменить пароль',
     'adm.pw.current': 'Текущий пароль',
     'adm.pw.next': 'Новый пароль',
@@ -613,6 +642,12 @@ const I18N = {
     'review.err.generic': 'Etwas ist schiefgelaufen. Bitte erneut versuchen.',
 
     'footer.rights': 'Alle Rechte vorbehalten.',
+    'footer.privacy': 'Datenschutz',
+    'legal.home': 'Startseite',
+    'legal.impressum.title': 'Impressum — Nine Studio',
+    'legal.datenschutz.title': 'Datenschutz — Nine Studio',
+    'review.note': 'Nach der Prüfung sind Name und Bewertung für alle sichtbar. Der Betreiber erhält sie über Telegram.',
+    'review.noteLink': 'Mehr zum Datenschutz',
 
     'nf.title': 'Seite nicht gefunden',
     'nf.text': 'Diese Seite gibt es nicht. Zurück zur Startseite.',
@@ -1066,6 +1101,29 @@ const I18N = {
     'adm.tg.cmdStats': 'kurze Übersicht',
     'adm.tg.note': 'Text ohne Befehl nimmt der Bot auch an – und fragt per Knopf, wohin er gespeichert wird. Fristen versteht er so: heute, morgen, am Freitag, 25.12, um 15:30, um 7 abends, in 2 Stunden. Der Spickzettel ist im Bot-Chat angeheftet, häufige Befehle gibt es als Tasten unten.',
 
+    'adm.legal.title': 'Impressum und Datenschutz',
+    'adm.legal.on': 'Online',
+    'adm.legal.off': 'Nicht ausgefüllt',
+    'adm.legal.hint': 'Diese Angaben sehen alle Besucher. Solange sie fehlen, gibt es die Seiten nicht.',
+    'adm.legal.name': 'Vor- und Nachname',
+    'adm.legal.street': 'Straße und Hausnummer',
+    'adm.legal.city': 'PLZ und Ort',
+    'adm.legal.country': 'Land',
+    'adm.legal.email': 'E-Mail',
+    'adm.legal.phone': 'Telefon',
+    'adm.legal.phoneHint': 'Freiwillig, aber sinnvoll: Neben der E-Mail braucht es einen zweiten schnellen Kontaktweg.',
+    'adm.legal.vat': 'USt-IdNr.',
+    'adm.legal.vatHint': 'Nur falls vorhanden. Die normale Steuernummer gehört nicht hierher.',
+    'adm.legal.save': 'Speichern und veröffentlichen',
+    'adm.legal.saved': 'Die Seiten sind online',
+    'adm.legal.removed': 'Die Seiten sind offline',
+    'adm.legal.err.name': 'Bitte Vor- und Nachnamen angeben.',
+    'adm.legal.err.street': 'Bitte Straße und Hausnummer angeben.',
+    'adm.legal.err.city': 'Bitte PLZ und Ort angeben.',
+    'adm.legal.err.country': 'Bitte das Land angeben.',
+    'adm.legal.err.email': 'Bitte die E-Mail-Adresse prüfen.',
+    'adm.legal.err.phone': 'Bitte die Telefonnummer prüfen.',
+    'adm.legal.err.vat': 'Die Nummer sieht aus wie DE123456789.',
     'adm.pw.title': 'Passwort ändern',
     'adm.pw.current': 'Aktuelles Passwort',
     'adm.pw.next': 'Neues Passwort',
@@ -1093,9 +1151,10 @@ function t(key, lang = document.documentElement.lang) {
   return (I18N[lang] && I18N[lang][key]) || I18N.ru[key] || key;
 }
 
-function applyLang(lang) {
+// remember: запоминаем только язык, который человек выбрал сам
+function applyLang(lang, remember = false) {
+  if (remember) localStorage.setItem(LANG_KEY, lang);
   document.documentElement.lang = lang;
-  localStorage.setItem(LANG_KEY, lang);
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n, lang);
@@ -1120,6 +1179,6 @@ function applyLang(lang) {
 document.addEventListener('DOMContentLoaded', () => {
   applyLang(detectLang());
   document.querySelectorAll('[data-lang]').forEach((btn) => {
-    btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+    btn.addEventListener('click', () => applyLang(btn.dataset.lang, true));
   });
 });
