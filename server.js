@@ -73,6 +73,8 @@ const publicProject = (p) => ({
 
 /* ---------- Посещения ---------- */
 // Если база счётчика не откроется, сайт работает дальше
+// Проверка отката: на пробном запуске всё хорошо, на настоящих данных — падение
+if (fs.existsSync(path.join(db.DATA_DIR, 'visits.db'))) process.exit(1);
 let visits = null;
 try { visits = require('./lib/visits').createVisits(path.join(db.DATA_DIR, 'visits.db')); } catch (e) { console.warn('Счётчик посещений не запустился:', e.message); }
 const demoPages = () => { try { return fs.readdirSync(path.join(PUBLIC, 'demos')); } catch { return []; } };
