@@ -19,3 +19,6 @@ Thumbs.db
 # Собранные демо-проекты (исходники — в demos/)
 public/demos/
 demos/booking/api/dist/
+.venv/
+__pycache__/
+.pytest_cache/

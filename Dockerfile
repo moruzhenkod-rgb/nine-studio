@@ -15,6 +15,11 @@ COPY demos/booking/web/package.json demos/booking/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY demos/booking/web ./
 RUN npm run build
+WORKDIR /src/demos/sales/web
+COPY demos/sales/web/package.json demos/sales/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY demos/sales/web ./
+RUN npm run build
 
 FROM node:22-alpine
 ENV NODE_ENV=production

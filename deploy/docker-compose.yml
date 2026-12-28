@@ -11,6 +11,7 @@ services:
       HOST: 0.0.0.0
       DATA_DIR: /data
       BOOKING_URL: http://ninestudio-booking:3001
+      SALES_URL: http://ninestudio-sales:3002
     volumes:
       - /srv/nine-studio-data:/data
     networks:
@@ -36,7 +37,67 @@ services:
     mem_limit: 256m
     cpus: 0.5
 
+  # Демо «Аналитика продаж»: отчёты видит только сайт, а базы — только сервис отчётов
+  sales:
+    build: ../demos/sales/api
+    container_name: ninestudio-sales
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://ninestudio-sales-mongo:27017
+      REDIS_URL: redis://ninestudio-sales-redis:6379/0
+    depends_on:
+      - sales-mongo
+      - sales-redis
+    networks:
+      - atas-net
+      - sales-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    mem_limit: 256m
+    cpus: 0.75
+
+  sales-mongo:
+    image: mongo:8.0
+    container_name: ninestudio-sales-mongo
+    restart: unless-stopped
+    command: ["mongod", "--bind_ip_all", "--quiet", "--wiredTigerCacheSizeGB", "0.25", "--setParameter", "diagnosticDataCollectionEnabled=false"]
+    user: "999:999"
+    volumes:
+      - sales-mongo:/data/db
+    networks:
+      - sales-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    cpus: 1
+
+  sales-redis:
+    image: redis:7-alpine
+    container_name: ninestudio-sales-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "24mb", "--maxmemory-policy", "allkeys-lru"]
+    user: "999:1000"
+    networks:
+      - sales-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    mem_limit: 64m
+    cpus: 0.25
+
+volumes:
+  sales-mongo:
+
 networks:
+  sales-net:
+    internal: true
   atas-net:
     external: true
     name: docker_atas-net
