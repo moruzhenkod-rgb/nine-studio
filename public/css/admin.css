@@ -572,6 +572,28 @@ select.input { cursor: pointer; }
 .vchart__ends { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: 12px; }
 .vchart__ends.is-all span { flex: 1; text-align: center; }
 #visitRead { color: var(--muted); }
+.vnote { margin: 0 0 12px; font-size: 13px; }
+.vnote--end { margin: 14px 0 0; }
+.vtable { overflow-x: auto; }
+.vtable table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.vtable th, .vtable td { padding: 8px 0 8px 16px; text-align: right; white-space: nowrap; font-weight: 400; vertical-align: top; }
+.vtable thead th { padding-top: 0; color: var(--muted); font-size: 12px; }
+.vtable th:first-child { width: 50%; padding-left: 0; text-align: left; }
+.vtable tbody th span:first-child { display: block; margin-bottom: 5px; white-space: normal; }
+.vtable .vlist__bar { display: block; }
+.vtable td { font-variant-numeric: tabular-nums; }
+.vtable .is-zero { color: var(--muted); }
+.vpaths details { border-top: 1px solid var(--line); }
+.vpaths summary { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 0; cursor: pointer; list-style: none; }
+.vpaths summary::-webkit-details-marker { display: none; }
+.vpaths summary span { color: var(--muted); }
+.vpaths summary::after { content: '+'; width: 12px; color: var(--muted); text-align: center; }
+.vpaths details[open] summary::after { content: '–'; }
+.vpaths .vpaths__ms { margin-left: auto; color: inherit; font-variant-numeric: tabular-nums; }
+.vpaths ol { margin: 0 0 14px; padding: 0 0 0 16px; list-style: none; border-left: 2px solid var(--line-2); display: grid; gap: 6px; font-size: 14px; }
+.vpaths li { display: flex; gap: 10px; }
+.vpaths li small { color: var(--muted); font-size: 13px; }
+.vpaths .is-click, .vpaths .is-page { color: var(--accent); }
 .vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .vlist li:not(.feed__empty) { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; }
 .vlist li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -613,6 +635,10 @@ select.input { cursor: pointer; }
   .quick__preview .tag:nth-child(n + 2) { display: none; }
   .quick__kbd, .keys-hint, .toolbar .btn kbd, .search kbd, .composer__kbd, .sheet__actions kbd { display: none; }
   .keys-hint--show { display: block; }
+  .vtable th, .vtable td { padding-left: 8px; }
+  .vtable table { font-size: 13px; }
+  .vtable thead th { font-size: 11px; white-space: normal; vertical-align: bottom; }
+  .vtable th:first-child { width: 36%; }
   .vstrip .block__more { display: none; }
   .vstrip { gap: 6px 18px; }
   .vstrip > span:first-child { flex-basis: 100%; }

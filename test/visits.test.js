@@ -66,3 +66,42 @@ test('накрутка ограничена, перезапуск не созд�
   assert.equal(fs.readdirSync(dir).some((f) => fs.readFileSync(path.join(dir, f)).includes('203.0.113.77')), false);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('действия на главной: блоки, нажатия, путь, чужое не пишется', () => {
+  const v = createVisits(':memory:');
+  const known = (kind, what) => ({ block: ['top', 'projects', 'reviews'], project: ['7'], click: ['shots:7', 'nav:projects'] })[kind]?.includes(what);
+  const steps = (list, ip = '1', at = NOW) => v.addSteps({ ip, ua: PC, steps: list, known }, at);
+  assert.equal(steps([{ kind: 'click', what: 'shots:7' }]), false, 'страницу не открывали');
+  v.add({ ip: '1', ua: PC, page: '/', from: 'threads' }, NOW);
+  v.add({ ip: '2', ua: PHONE, page: '/' }, NOW);
+  assert.equal(steps([{ kind: 'block', what: 'top', ms: 4000 }]), true);
+  steps([{ kind: 'block', what: 'top', ms: 2000 }, { kind: 'project', what: '7', ms: 1500 }, { kind: 'click', what: 'nav:projects' }], '1', NOW + 1000);
+  steps([{ kind: 'block', what: 'projects', ms: 9e9 }, { kind: 'project', what: '7', ms: 500 }, { kind: 'click', what: 'shots:7' }, { kind: 'click', what: 'shots:7' }], '1', NOW + 2000);
+  assert.equal(steps([{ kind: 'click', what: '<b>' }, { kind: 'x', what: 'top' }, null, { kind: 'block', what: 'top', ms: 'NaN' }, { kind: 'block', what: 'top', ms: -5 }]), false);
+  assert.equal(steps(Array(61).fill({ kind: 'click', what: 'shots:7' })), false);
+  v.addSteps({ ip: '2', ua: PHONE, steps: [{ kind: 'block', what: 'top', ms: 1000 }], known }, NOW + 3000);
+  const d = v.report(7, NOW + 4000).details;
+  const block = (id) => d.blocks.find((b) => b.id === id);
+  assert.equal(d.guests, 2);
+  assert.deepEqual(block('top'), { id: 'top', visitors: 2, ms: 1000, left: 1 });
+  assert.deepEqual(block('projects'), { id: 'projects', visitors: 1, ms: 60000, left: 1 });
+  assert.deepEqual(d.projects, [{ id: '7', visitors: 1, ms: 2000, shots: 1, opened: 0 }]);
+  assert.deepEqual(d.clicks, [{ id: 'shots:7', visitors: 1, times: 2 }, { id: 'nav:projects', visitors: 1, times: 1 }]);
+  assert.deepEqual(d.paths.map((p) => [p.source, p.phone, p.ms]), [['direct', true, 1000], ['threads', false, 66000]]);
+  assert.deepEqual(d.paths[1].steps.map((s) => [s.what, s.ms]), [['top', 6000], ['nav:projects', 0], ['projects', 60000], ['shots:7', 0], ['shots:7', 0]]);
+  // Через 90 дней подробностей нет, посещения остаются
+  v.add({ ip: '3', ua: PC, page: '/' }, NOW + 90 * 24 * H);
+  assert.equal(v.report(90, NOW + 90 * 24 * H).details.since, null);
+  assert.equal(v.report(90, NOW + 90 * 24 * H).total.visitors, 3);
+  v.close();
+});
+
+test('накрутка действий ограничена', () => {
+  const v = createVisits(':memory:');
+  v.add({ ip: '1', ua: PC, page: '/' }, NOW);
+  let ok = 0;
+  for (let i = 0; i < 100; i++) ok += v.addSteps({ ip: '1', ua: PC, steps: Array(50).fill({ kind: 'click', what: 'logo' }), known: () => true }, NOW);
+  assert.equal(ok, 30);
+  assert.equal(v.add({ ip: '1', ua: PC, page: '/releases/' }, NOW), true, 'посещения считаются отдельно');
+  v.close();
+});

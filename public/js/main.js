@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
     box.hidden = used.length < 2;
     if (!used.includes(area)) area = '';
     box.replaceChildren(...['', ...used].map((a) => {
-      const b = el('button', { type: 'button', class: 'filter', 'aria-pressed': String(a === area) },
+      const b = el('button', { type: 'button', class: 'filter', 'data-click': `filter:${a || 'all'}`, 'aria-pressed': String(a === area) },
         t(a ? `area.${a}` : 'projects.all'), el('span', { text: String(a ? inArea(a) : projects.length) }));
       b.addEventListener('click', () => {
         area = a;
@@ -111,19 +111,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const badge = el('span', { class: 'project__badge', text: initials(p.title), 'aria-hidden': 'true' });
       badge.style.background = colorFor(p.title);
       const link = p.url
-        ? el('a', { class: 'project__link', href: p.url, target: '_blank', rel: 'noopener noreferrer' },
+        ? el('a', { class: 'project__link', 'data-click': `open:${p.id}`, href: p.url, target: '_blank', rel: 'noopener noreferrer' },
           el('span', { text: t('projects.open') }), svg(ARROW))
         : null;
       if (link) link.addEventListener('click', () => looked(p));
       const images = p.images || [];
       let cover = null;
       if (images.length) {
-        cover = el('button', { type: 'button', class: 'project__cover', 'aria-label': `${t('projects.view')}: ${p.title}` },
+        cover = el('button', { type: 'button', class: 'project__cover', 'data-click': `shots:${p.id}`, 'aria-label': `${t('projects.view')}: ${p.title}` },
           el('img', { src: images[0], alt: '', loading: 'lazy' }),
           el('span', { class: 'project__count' }, svg(CAMERA), el('span', { text: `${images.length} ${t('projects.shots.' + new Intl.PluralRules(lang()).select(images.length))}` })));
         cover.addEventListener('click', () => openGallery(p, 0));
       }
-      return el('article', { class: `project${cover ? ' project--shots' : ''}` },
+      return el('article', { class: `project${cover ? ' project--shots' : ''}`, 'data-project': p.id },
         cover,
         el('div', { class: 'project__top' }, cover ? null : badge, p.year ? el('span', { class: 'project__year', text: String(p.year) }) : null),
         el('h3', { class: 'project__title', text: p.title }),
@@ -142,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showSlide(i) {
     galleryIndex = (i + galleryList.length) % galleryList.length;
+    if (gallery.open) document.dispatchEvent(new CustomEvent('project-slide', { detail: gallery.dataset.project }));
     galleryImg.src = galleryList[galleryIndex];
     $('#galleryCount').textContent = `${galleryIndex + 1} / ${galleryList.length}`;
     const many = galleryList.length > 1;
@@ -155,6 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function openGallery(p, i) {
     looked(p);
     galleryList = p.images;
+    gallery.dataset.project = p.id;
     $('#galleryTitle').textContent = p.title;
     galleryImg.alt = p.title;
     showSlide(i);

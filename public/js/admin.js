@@ -307,13 +307,13 @@
     }
   }
 
-  function vlist(box, rows, name) {
+  function vlist(box, rows, name, empty = 'adm.visits.none') {
     const max = Math.max(1, ...rows.map((r) => r.visitors));
     box.replaceChildren(...(rows.length ? rows.slice(0, 12).map((r) => {
       const bar = el('i');
       bar.style.width = `${(r.visitors / max) * 100}%`;
-      return el('li', {}, el('span', { text: name(r.id) }), el('b', { text: count(r.visitors) }), el('span', { class: 'vlist__bar', 'aria-hidden': 'true' }, bar));
-    }) : [el('li', { class: 'feed__empty', text: t('adm.visits.none') })]));
+      return el('li', {}, el('span', { text: name(r.id) }), el('b', { text: r.times > r.visitors ? fillText('adm.det.times', { n: count(r.visitors), t: count(r.times) }) : count(r.visitors) }), el('span', { class: 'vlist__bar', 'aria-hidden': 'true' }, bar));
+    }) : [el('li', { class: 'feed__empty', text: t(empty) })]));
   }
 
   const pointName = (v, p) => (v.days === 1 ? `${String(p.id).padStart(2, '0')}:00` : dayText(p.id));
@@ -323,6 +323,69 @@
     $('#visitRead').textContent = p ? fillText('adm.visits.point', { t: pointName(v, p), n: count(p.visitors), v: count(p.views) })
       : fillText('adm.visits.sum', { n: count(v.period.visitors), p: count(v.phones) });
     $$('#visitChart span').forEach((s, i) => s.classList.toggle('is-on', i === visitAt));
+  }
+
+  const sourceName = (id) => (id === 'direct' ? t('adm.visits.direct') : SOURCES[id] || id);
+  const projectName = (id) => state.projects.find((p) => p.id === id)?.title || t('adm.visits.deleted');
+  const pageName = (id) => (id === '/' ? t('adm.visits.home') : id.startsWith('p:') ? projectName(id.slice(2)) : id);
+  const blockName = (id) => t(`adm.block.${id}`);
+  function lasted(ms) {
+    const s = Math.max(1, Math.round(ms / 1000));
+    if (s < 60) return fillText('adm.det.sec', { s });
+    return fillText(s % 60 ? 'adm.det.minSec' : 'adm.det.min', { m: Math.floor(s / 60), s: s % 60 });
+  }
+  /** Что нажали: 'nav:about' → «Меню: Обо мне» */
+  function clickName(id) {
+    const at = id.indexOf(':');
+    const [kind, what] = at < 0 ? [id, ''] : [id.slice(0, at), id.slice(at + 1)];
+    if (['hero', 'reviews', 'form', 'legal'].includes(kind)) return t(`adm.click.${kind}.${what}`);
+    const x = kind === 'nav' ? t({ top: 'nav.home' }[what] || `nav.${what}`) : kind === 'lang' ? what.toUpperCase()
+      : kind === 'filter' ? t(what === 'all' ? 'projects.all' : `area.${what}`) : kind === 'miss' ? blockName(what) : what && projectName(what);
+    return fillText(`adm.click.${kind}`, { x });
+  }
+
+  /** Таблица: первая колонка — название с полосой, остальные — числа */
+  function vtable(box, heads, rows, empty) {
+    if (!rows.length) return box.replaceChildren(el('p', { class: 'feed__empty', text: t(empty) }));
+    const scroll = box.scrollLeft;
+    box.replaceChildren(el('table', {},
+      el('thead', {}, el('tr', {}, ...heads.map((k) => el('th', { scope: 'col', text: t(k) })))),
+      el('tbody', {}, ...rows.map(({ name, share, cells }) => {
+        const bar = el('i');
+        bar.style.width = `${share * 100}%`;
+        return el('tr', { class: share ? '' : 'is-zero' }, el('th', { scope: 'row' }, el('span', { text: name }), el('span', { class: 'vlist__bar', 'aria-hidden': 'true' }, share ? bar : null)), ...cells.map((c) => el('td', { text: c })));
+      }))));
+    box.scrollLeft = scroll;
+    return undefined;
+  }
+
+  function renderDetails(d, visitors) {
+    $('#detSum').textContent = d.since ? fillText('adm.det.sum', { n: count(d.guests), v: count(visitors), d: dayText(d.since) }) : '';
+    const num = (n) => (n ? count(n) : '–');
+    const time = (r) => (r.visitors ? lasted(r.ms) : '–');
+    vtable($('#detBlocks'), ['adm.det.block', 'adm.det.reached', 'adm.det.time', 'adm.det.left'], d.guests ? d.blocks.map((b) => ({
+      name: blockName(b.id), share: b.visitors / d.guests, cells: [b.visitors ? `${count(b.visitors)} · ${Math.round((b.visitors / d.guests) * 100)}%` : '–', time(b), num(b.left)],
+    })) : [], 'adm.det.none');
+    vtable($('#detProjects'), ['adm.det.project', 'adm.det.saw', 'adm.det.time', 'adm.det.shots', 'adm.det.opened'], d.projects.map((p) => ({
+      name: projectName(p.id), share: d.guests ? p.visitors / d.guests : 0, cells: [num(p.visitors), time(p), num(p.shots), num(p.opened)],
+    })), 'adm.det.none');
+    vlist($('#detClicks'), d.clicks, clickName, 'adm.det.noClicks');
+
+    // Раскрытые гости остаются раскрытыми, когда приходят новые данные
+    const box = $('#detPaths');
+    const open = new Set($$('details[open]', box).map((x) => x.dataset.at));
+    box.replaceChildren(...(d.paths.length ? d.paths.map((g) => {
+      const row = el('details', { 'data-at': String(g.at) },
+        el('summary', {},
+          el('b', { text: new Date(g.at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }),
+          el('span', { text: sourceName(g.source) }), el('span', { text: t(g.phone ? 'adm.det.phone' : 'adm.det.pc') }),
+          el('span', { class: 'vpaths__ms', text: lasted(g.ms) })),
+        el('ol', {}, ...g.steps.map((s) => el('li', { class: `is-${s.kind}` },
+          el('span', { text: s.kind === 'block' ? blockName(s.what) : s.kind === 'page' ? fillText('adm.det.page', { x: pageName(s.what) }) : clickName(s.what) }),
+          s.kind === 'block' ? el('small', { text: lasted(s.ms) }) : null))));
+      row.open = open.has(String(g.at));
+      return row;
+    }) : [el('p', { class: 'feed__empty', text: t('adm.det.none') })]));
   }
 
   function renderVisits() {
@@ -358,11 +421,9 @@
     $('#visitEnds').replaceChildren(...labels.map((p) => el('span', { text: v.days === 1 ? pointName(v, p) : dayText(p.id, { day: 'numeric', month: 'short' }) })));
     readVisit();
 
-    vlist($('#visitSources'), v.sources, (id) => (id === 'direct' ? t('adm.visits.direct') : SOURCES[id] || id));
-    vlist($('#visitPages'), v.pages, (id) => {
-      if (id === '/') return t('adm.visits.home');
-      return id.startsWith('p:') ? state.projects.find((p) => p.id === id.slice(2))?.title || t('adm.visits.deleted') : id;
-    });
+    vlist($('#visitSources'), v.sources, sourceName);
+    vlist($('#visitPages'), v.pages, pageName);
+    renderDetails(v.details, v.period.visitors);
 
     const strip = $('#visitStrip');
     strip.hidden = false;

@@ -76,6 +76,7 @@ const publicProject = (p) => ({
 
 /* ---------- Посещения ---------- */
 // Если база счётчика не откроется, сайт работает дальше
+const { BLOCKS } = require('./lib/visits');
 let visits = null;
 try { visits = require('./lib/visits').createVisits(path.join(db.DATA_DIR, 'visits.db')); } catch (e) { console.warn('Счётчик посещений не запустился:', e.message); }
 const demoPages = () => { try { return fs.readdirSync(path.join(PUBLIC, 'demos')); } catch { return []; } };
@@ -86,9 +87,23 @@ app.get('/api/releases', async (req, res) => {
   res.set('Cache-Control', 'no-store').json(await releases());
 });
 
+const AREAS = ['frontend', 'backend', 'db', 'mobile', 'ai', 'devops'];
+// Что можно нажать на главной (data-click в index.html и main.js). После двоеточия — id проекта или блока
+const CLICKS = new Set(['logo', 'menu', 'lang:ru', 'lang:de', 'hero:projects', 'hero:review', 'hero:scroll', 'reviews:review', 'form:name', 'form:send', 'legal:impressum', 'legal:datenschutz',
+  ...['top', 'about', 'projects', 'services', 'reviews'].map((x) => `nav:${x}`), ...['all', ...AREAS].map((x) => `filter:${x}`), ...BLOCKS.map((x) => `miss:${x}`)]);
+
 app.post('/api/visit', (req, res) => {
-  const { page, project, ref, from } = req.body || {};
+  const { page, project, ref, from, steps } = req.body || {};
   const shown = db.load().projects.filter((p) => p.visible);
+  if (steps !== undefined) {
+    const isProject = (id) => shown.some((p) => p.id === id);
+    const known = (kind, what) => (kind === 'block' ? BLOCKS.includes(what) : kind === 'project' ? isProject(what)
+      : kind === 'click' && (CLICKS.has(what) || (/^(shots|slide|open|card):/.test(what) && isProject(what.slice(what.indexOf(':') + 1)))));
+    try {
+      if (visits && !isAdmin(req)) visits.addSteps({ ip: req.ip, ua: String(req.headers['user-agent'] || '').slice(0, 400), steps, known });
+    } catch (e) { console.warn('Действия не записаны:', e.message); }
+    return res.status(204).end();
+  }
   // Страница демо и её карточка на главной — один и тот же проект
   const hit = typeof project === 'string' ? shown.find((p) => p.id === project)
     : PAGES.has(page) && page !== '/' ? shown.find((p) => { try { return new URL(p.url).pathname === page && p.url.includes(req.hostname); } catch { return false; } }) : null;
@@ -101,7 +116,7 @@ app.post('/api/visit', (req, res) => {
       });
     } catch (e) { console.warn('Посещение не записано:', e.message); }
   }
-  res.status(204).end(); // ответ всегда одинаковый
+  return res.status(204).end(); // ответ всегда одинаковый
 });
 
 app.get('/api/projects', (req, res) => {
@@ -544,7 +559,6 @@ app.post('/api/admin/ideas/:id/to-task', (req, res) => {
 /* ---------- Проекты (портфолио) ---------- */
 
 // Направления для фильтра на сайте
-const AREAS = ['frontend', 'backend', 'db', 'mobile', 'ai', 'devops'];
 
 function cleanProject(body, existing = {}) {
   const p = { ...existing };
