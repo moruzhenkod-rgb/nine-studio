@@ -97,3 +97,17 @@ cd /srv/nine-studio && git pull && docker compose -f deploy/docker-compose.yml u
 ```
 
 `deploy/setup-server.sh` — для чистого сервера без своего nginx; на сервере с общим nginx не запускать.
+
+## Демо-проекты
+
+Исходники лежат в `demos/`, собранные файлы попадают в `public/demos/` (в git их нет: Docker собирает их сам, прогоняя тесты).
+
+- `demos/konfigurator` — KORPUS, 3D-конфигуратор мебели (Vue 3, TypeScript, Tailwind, Three.js). Адрес: `/demos/konfigurator/`. Расчёт деталей и цены — в `src/model.ts`, сцена — в `src/scene.ts`.
+
+```
+cd demos/konfigurator
+npm install
+npm run dev      # разработка
+npm test         # тесты расчёта
+npm run build    # сборка в public/demos/konfigurator
+```

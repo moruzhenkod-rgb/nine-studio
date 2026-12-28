@@ -1,3 +1,11 @@
+# Демо-проекты собираются отдельно: в итоговый образ попадают только готовые файлы
+FROM node:22-alpine AS demos
+WORKDIR /src/demos/konfigurator
+COPY demos/konfigurator/package.json demos/konfigurator/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY demos/konfigurator ./
+RUN npm test && npm run build
+
 FROM node:22-alpine
 ENV NODE_ENV=production
 WORKDIR /app
@@ -5,6 +13,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY lib ./lib
 COPY public ./public
+COPY --from=demos /src/public/demos ./public/demos
 COPY views ./views
 COPY scripts ./scripts
 COPY server.js ./

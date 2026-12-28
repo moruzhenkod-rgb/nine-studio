@@ -15,3 +15,6 @@ data/
 .claude/
 .DS_Store
 Thumbs.db
+
+# Собранные демо-проекты (исходники — в demos/)
+public/demos/
