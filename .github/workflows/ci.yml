@@ -1,0 +1,92 @@
+# Проверяет каждую отправку кода. Если на main всё прошло, ветка production
+# передвигается на эту версию, и сервер забирает её сам (deploy/autodeploy.sh).
+# Ключей от сервера в GitHub нет.
+name: CI
+on:
+  push:
+    branches-ignore: [production]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Nine Studio, api: ., web: '' }
+          - { name: KORPUS, api: '', web: demos/konfigurator, test: true }
+          - { name: PAUZA, api: '', web: demos/cafe, test: true }
+          - { name: KANTE, api: demos/booking/api, web: demos/booking/web }
+          - { name: PULS, api: demos/status/api, web: demos/status/web }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - name: Тесты сервера
+        if: matrix.api
+        working-directory: ${{ matrix.api }}
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; fi
+          npm test
+      - name: Страница
+        if: matrix.web
+        working-directory: ${{ matrix.web }}
+        run: |
+          npm ci --no-audit --no-fund
+          ${{ matrix.test && 'npm test' || 'true' }}
+          npm run build
+
+  sales:
+    name: BILANZ
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:8.0
+        ports: ['27017:27017']
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.13' }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - name: Расчёты на настоящей базе
+        working-directory: demos/sales/api
+        run: |
+          pip install -q -r requirements-dev.txt
+          python -m pytest -q tests
+      - name: Страница
+        working-directory: demos/sales/web
+        run: npm ci --no-audit --no-fund && npm run build
+
+  release:
+    name: Выпуск
+    needs: [check, sales]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - name: Разрешить версию для сервера
+        run: |
+          git fetch -q origin production || true
+          if git rev-parse -q --verify origin/production >/dev/null && git merge-base --is-ancestor "$GITHUB_SHA" origin/production; then
+            echo "Уже выпущена эта или более новая версия"; exit 0
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/production"
