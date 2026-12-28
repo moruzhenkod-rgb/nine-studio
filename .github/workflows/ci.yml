@@ -37,6 +37,9 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; fi
           npm test
+      - name: Автообновление и откат
+        if: matrix.api == '.'
+        run: bash test/autodeploy.test.sh
       - name: Страница
         if: matrix.web
         working-directory: ${{ matrix.web }}

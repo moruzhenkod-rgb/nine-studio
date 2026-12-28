@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Автообновление сервера. Запускается таймером nine-studio-deploy.timer раз в минуту.
+# Ветку production двигает GitHub Actions, и только когда прошли все тесты.
+# Сервер сам забирает новую версию, поэтому ключей от него в GitHub нет.
+# Если новая версия не заработала, возвращается прошлая, а неудачная больше не ставится.
+set -uo pipefail
+
+REPO=${REPO:-/srv/nine-studio}
+DATA=${DATA:-/srv/nine-studio-data}
+STATE=${STATE:-/var/lib/nine-studio-deploy}
+SITE=${SITE:-https://ninestudio.atas-team.com}
+TRIES=${TRIES:-40}
+PAUSE=${PAUSE:-3}
+SERVICES=(ninestudio booking sales status)
+PATHS=(/ /api/projects /demos/konfigurator/ /demos/cafe/ /demos/booking/ /demos/sales/ /demos/status/)
+
+compose() { docker compose -f "$REPO/deploy/docker-compose.yml" "$@"; }
+container() { [ "$1" = ninestudio ] && echo ninestudio || echo "ninestudio-$1"; }
+say() { echo "$(date '+%F %T') $*"; }
+
+healthy() {
+  local i s p ok
+  for ((i = 0; i < TRIES; i++)); do
+    ok=1
+    for s in "${SERVICES[@]}"; do
+      [ "$(docker inspect -f '{{.State.Health.Status}}' "$(container "$s")" 2>/dev/null)" = healthy ] || { ok=0; break; }
+    done
+    if [ $ok = 1 ]; then
+      for p in "${PATHS[@]}"; do
+        curl -fsS -m 10 -o /dev/null "$SITE$p" 2>/dev/null || { ok=0; break; }
+      done
+    fi
+    [ $ok = 1 ] && return 0
+    sleep "$PAUSE"
+  done
+  return 1
+}
+
+# Журнал выпусков читает сайт: в нём только открытые данные из публичного репозитория
+record() { # версия, итог, секунды
+  local file="$DATA/releases.json" old='[]'
+  jq -e 'type == "array"' "$file" >/dev/null 2>&1 && old=$(cat "$file")
+  jq --arg sha "$1" --arg title "$(git -C "$REPO" log -1 --format=%s "$1")" --arg status "$2" --argjson seconds "$3" \
+    --arg at "$(date -u +%FT%TZ)" '[{sha: $sha, title: $title, status: $status, seconds: $seconds, at: $at}] + . | .[:30]' \
+    <<<"$old" >"$STATE/releases.tmp" && install -m 644 "$STATE/releases.tmp" "$file"
+}
+
+main() {
+  mkdir -p "$STATE"
+  exec 9>"$STATE/lock"
+  flock -n 9 || return 0
+
+  git -C "$REPO" fetch -q origin '+refs/heads/production:refs/remotes/origin/production' || { say "GitHub не ответил"; return 0; }
+  local new old started s before
+  new=$(git -C "$REPO" rev-parse origin/production)
+  [ -f "$STATE/current" ] || git -C "$REPO" rev-parse HEAD >"$STATE/current"
+  old=$(cat "$STATE/current")
+  [ "$new" = "$old" ] && return 0
+  [ "$new" = "$(cat "$STATE/failed" 2>/dev/null)" ] && return 0
+  if [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no)" ]; then say "В $REPO есть ручные правки, не обновляю"; return 1; fi
+  if ! git -C "$REPO" merge-base --is-ancestor "$old" "$new"; then say "Версия ${new:0:7} не продолжает текущую, не обновляю"; return 1; fi
+
+  started=$SECONDS
+  say "Обновляю ${old:0:7} -> ${new:0:7}"
+  declare -A keep=()
+  for s in "${SERVICES[@]}"; do
+    keep[$s]=$(docker inspect -f '{{.Image}}' "$(container "$s")") || { say "Нет контейнера $s, не обновляю"; return 1; }
+  done
+  git -C "$REPO" reset -q --hard "$new"
+
+  if ! compose build -q "${SERVICES[@]}"; then
+    # Сайт при этом не трогали: работает прошлая версия
+    for s in "${SERVICES[@]}"; do docker tag "${keep[$s]}" "deploy-$s:latest"; done
+    git -C "$REPO" reset -q --hard "$old"
+    echo "$new" >"$STATE/failed"
+    record "$new" build_failed $((SECONDS - started))
+    say "Не собралось, осталась ${old:0:7}"
+    return 1
+  fi
+
+  cp -p "$DATA/db.json" "$DATA/db.json.auto-$(date +%Y%m%d-%H%M%S)"
+  ls -1t "$DATA"/db.json.auto-* | tail -n +11 | xargs -r rm -f --
+
+  if compose up -d --no-build && healthy; then
+    echo "$new" >"$STATE/current"
+    record "$new" ok $((SECONDS - started))
+    for s in "${SERVICES[@]}"; do
+      # Прошлый образ остаётся под меткой previous, позапрошлый больше не нужен
+      before=$(docker image inspect -f '{{.Id}}' "deploy-$s:previous" 2>/dev/null)
+      [ "$(docker image inspect -f '{{.Id}}' "deploy-$s:latest")" = "${keep[$s]}" ] && continue
+      docker tag "${keep[$s]}" "deploy-$s:previous"
+      [ -n "$before" ] && [ "$before" != "${keep[$s]}" ] && docker rmi "$before" >/dev/null 2>&1
+    done
+    say "Готово за $((SECONDS - started)) с"
+    return 0
+  fi
+
+  say "Версия ${new:0:7} не заработала, возвращаю ${old:0:7}"
+  for s in "${SERVICES[@]}"; do docker tag "${keep[$s]}" "deploy-$s:latest"; done
+  git -C "$REPO" reset -q --hard "$old"
+  echo "$new" >"$STATE/failed"
+  compose up -d --no-build
+  if healthy; then record "$new" rolled_back $((SECONDS - started)); say "Прошлая версия работает"; else record "$new" broken $((SECONDS - started)); say "ВНИМАНИЕ: прошлая версия тоже не отвечает"; fi
+  return 1
+}
+
+# Весь файл прочитан до запуска, поэтому обновление может заменить и его самого
+main "$@"
+exit $?

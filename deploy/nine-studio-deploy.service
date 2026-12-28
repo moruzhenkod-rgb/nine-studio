@@ -1,0 +1,10 @@
+[Unit]
+Description=Nine Studio: поставить новую версию, если она прошла тесты
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/srv/nine-studio/deploy/autodeploy.sh
+TimeoutStartSec=20min
+Nice=10
