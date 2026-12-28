@@ -10,6 +10,7 @@ services:
       PORT: "3000"
       HOST: 0.0.0.0
       DATA_DIR: /data
+      BOOKING_URL: http://ninestudio-booking:3001
     volumes:
       - /srv/nine-studio-data:/data
     networks:
@@ -19,6 +20,21 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+
+  # Демо «Онлайн-запись»: доступен только сайту, наружу не открыт
+  booking:
+    build: ../demos/booking/api
+    container_name: ninestudio-booking
+    restart: unless-stopped
+    networks:
+      - atas-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    mem_limit: 256m
+    cpus: 0.5
 
 networks:
   atas-net:

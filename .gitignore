@@ -18,3 +18,4 @@ Thumbs.db
 
 # Собранные демо-проекты (исходники — в demos/)
 public/demos/
+demos/booking/api/dist/

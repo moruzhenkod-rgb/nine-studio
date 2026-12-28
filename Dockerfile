@@ -10,6 +10,11 @@ COPY demos/cafe/package.json demos/cafe/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY demos/cafe ./
 RUN npm test && npm run build
+WORKDIR /src/demos/booking/web
+COPY demos/booking/web/package.json demos/booking/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY demos/booking/web ./
+RUN npm run build
 
 FROM node:22-alpine
 ENV NODE_ENV=production

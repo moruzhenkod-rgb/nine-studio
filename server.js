@@ -10,6 +10,7 @@ const auth = require('./lib/auth');
 const security = require('./lib/security');
 const telegram = require('./lib/telegram');
 const items = require('./lib/items');
+const proxy = require('./lib/proxy');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
@@ -38,6 +39,9 @@ if (process.env.TRUST_PROXY) { // за nginx/Cloudflare: 1 (число прок�
 }
 app.use(security.headers);
 app.use('/api', security.sameOrigin);
+// Демо-проект «Онлайн-запись» работает в своём контейнере (NestJS, GraphQL, WebSocket)
+const BOOKING = process.env.BOOKING_URL || 'http://127.0.0.1:3001';
+app.all('/api/booking', proxy.forward(BOOKING));
 // Обычные запросы — маленькие; загрузка скриншотов (base64) — до 12 МБ
 const smallJson = express.json({ limit: '50kb' });
 const bigJson = express.json({ limit: '12mb' });
@@ -817,7 +821,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
 
 const HOST = process.env.HOST || undefined; // на сервере: 127.0.0.1 — снаружи только через nginx
-app.listen(PORT, HOST, () => {
+const server = app.listen(PORT, HOST, () => {
   console.log(`Nine Studio: http://localhost:${PORT}`);
   telegram.start();
   if (needsSetup()) {
@@ -826,3 +830,4 @@ app.listen(PORT, HOST, () => {
     }, 4000);
   }
 });
+proxy.upgrades(server, '/api/booking', BOOKING);
