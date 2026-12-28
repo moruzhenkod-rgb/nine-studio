@@ -85,10 +85,12 @@ test('действия на главной: блоки, нажатия, путь
   assert.equal(d.guests, 2);
   assert.deepEqual(block('top'), { id: 'top', visitors: 2, ms: 1000, left: 1 });
   assert.deepEqual(block('projects'), { id: 'projects', visitors: 1, ms: 60000, left: 1 });
-  assert.deepEqual(d.projects, [{ id: '7', visitors: 1, ms: 2000, shots: 1, opened: 0 }]);
+  assert.deepEqual(d.projects, [{ id: '7', visitors: 1, ms: 2000, demo: 0, shots: 1, opened: 0 }]);
   assert.deepEqual(d.clicks, [{ id: 'shots:7', visitors: 1, times: 2 }, { id: 'nav:projects', visitors: 1, times: 1 }]);
   assert.deepEqual(d.paths.map((p) => [p.source, p.phone, p.ms]), [['direct', true, 1000], ['threads', false, 66000]]);
   assert.deepEqual(d.paths[1].steps.map((s) => [s.what, s.ms]), [['top', 6000], ['nav:projects', 0], ['projects', 60000], ['shots:7', 0], ['shots:7', 0]]);
+  assert.deepEqual([d.quick, d.projectsSeen, d.looked, d.ms], [1, 1, 1, 1000]);
+  assert.deepEqual(d.sources.find((s) => s.id === 'threads'), { id: 'threads', visitors: 1, ms: 66000, projects: 1, looked: 1 });
   // Через 90 дней подробностей нет, посещения остаются
   v.add({ ip: '3', ua: PC, page: '/' }, NOW + 90 * 24 * H);
   assert.equal(v.report(90, NOW + 90 * 24 * H).details.since, null);
@@ -104,4 +106,31 @@ test('накрутка действий ограничена', () => {
   assert.equal(ok, 30);
   assert.equal(v.add({ ip: '1', ua: PC, page: '/releases/' }, NOW), true, 'посещения считаются отдельно');
   v.close();
+});
+
+test('устройства, часы, время в демо и кто на сайте', () => {
+  const v = createVisits(':memory:');
+  v.add({ ip: '1', ua: `${PHONE} Barcelona 460`, page: '/', lang: 'de-DE,de;q=0.9' }, NOW);
+  v.add({ ip: '2', ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/159 Safari/537 Edg/159', page: 'p:7', lang: '<b>' }, NOW);
+  const steps = [{ kind: 'demo', what: '7', ms: 15000 }];
+  v.addSteps({ ip: '2', ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/159 Safari/537 Edg/159', steps, known: () => true }, NOW + 15_000);
+  v.addSteps({ ip: '2', ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/159 Safari/537 Edg/159', steps, known: () => true }, NOW + 7 * 60_000);
+  const r = v.report(7, NOW + 7 * 60_000 + 1000), d = r.details;
+  assert.deepEqual([r.systems, r.browsers, r.langs].map((x) => x.map((y) => y.id).sort()), [['Windows', 'iOS'], ['Edge', 'Threads'], ['de', 'other']]);
+  assert.equal(r.hours[16].visitors, 2); assert.equal(r.online, 1);
+  assert.deepEqual(d.projects, [{ id: '7', visitors: 0, ms: 0, demo: 30000, shots: 0, opened: 1 }]);
+  assert.deepEqual([d.paths[0].online, d.paths[0].opened, d.paths[0].steps.length], [true, true, 1]);
+  v.close();
+});
+
+test('база прошлой версии открывается, данные целы', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'visits-')), file = path.join(dir, 'v.db');
+  const old = new (require('node:sqlite').DatabaseSync)(file);
+  old.exec(`CREATE TABLE visits (id INTEGER PRIMARY KEY, at INTEGER, day TEXT, hour INTEGER, visitor TEXT, page TEXT, view INTEGER, source TEXT, phone INTEGER);
+    CREATE TABLE steps (id INTEGER PRIMARY KEY, at INTEGER, day TEXT, visitor TEXT, kind TEXT, what TEXT, ms INTEGER);
+    INSERT INTO visits VALUES (1, ${NOW}, '2026-12-28', 16, 'a', '/', 1, 'threads', 1);
+    INSERT INTO steps VALUES (1, ${NOW}, '2026-12-28', 'a', 'block', 'top', 5000);`);
+  old.close();
+  for (let i = 0; i < 2; i++) { const v = createVisits(file); const r = v.report(7, NOW + 1000); assert.equal(r.total.visitors, 1); assert.equal(r.details.paths[0].ms, 5000); assert.deepEqual(r.systems, []); v.close(); }
+  fs.rmSync(dir, { recursive: true, force: true });
 });

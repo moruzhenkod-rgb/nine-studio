@@ -95,24 +95,27 @@ const CLICKS = new Set(['logo', 'menu', 'lang:ru', 'lang:de', 'hero:projects', '
 app.post('/api/visit', (req, res) => {
   const { page, project, ref, from, steps } = req.body || {};
   const shown = db.load().projects.filter((p) => p.visible);
+  const projectAt = (at) => (PAGES.has(at) && at !== '/' ? shown.find((p) => { try { return new URL(p.url).pathname === at && p.url.includes(req.hostname); } catch { return false; } }) : null);
   if (steps !== undefined) {
     const isProject = (id) => shown.some((p) => p.id === id);
-    const known = (kind, what) => (kind === 'block' ? BLOCKS.includes(what) : kind === 'project' ? isProject(what)
+    const known = (kind, what) => (kind === 'block' ? BLOCKS.includes(what) : kind === 'project' || kind === 'demo' ? isProject(what)
       : kind === 'click' && (CLICKS.has(what) || (/^(shots|slide|open|card):/.test(what) && isProject(what.slice(what.indexOf(':') + 1)))));
+    // Демо называет свою страницу, в базу идёт id проекта
+    const demoSteps = (list) => (Array.isArray(list) ? list.map((s) => (s?.kind === 'demo' ? { ...s, what: projectAt(s.what)?.id } : s)) : list);
     try {
-      if (visits && !isAdmin(req)) visits.addSteps({ ip: req.ip, ua: String(req.headers['user-agent'] || '').slice(0, 400), steps, known });
+      if (visits && !isAdmin(req)) visits.addSteps({ ip: req.ip, ua: String(req.headers['user-agent'] || '').slice(0, 400), steps: demoSteps(steps), known });
     } catch (e) { console.warn('Действия не записаны:', e.message); }
     return res.status(204).end();
   }
   // Страница демо и её карточка на главной — один и тот же проект
   const hit = typeof project === 'string' ? shown.find((p) => p.id === project)
-    : PAGES.has(page) && page !== '/' ? shown.find((p) => { try { return new URL(p.url).pathname === page && p.url.includes(req.hostname); } catch { return false; } }) : null;
+    : projectAt(page);
   const known = typeof project === 'string' ? Boolean(hit) : PAGES.has(page);
   if (known && visits && !isAdmin(req)) {
     try {
       visits.add({
         ip: req.ip, ua: String(req.headers['user-agent'] || '').slice(0, 400), host: req.hostname,
-        page: hit ? `p:${hit.id}` : page, view: typeof project !== 'string', ref, from,
+        page: hit ? `p:${hit.id}` : page, view: typeof project !== 'string', ref, from, lang: String(req.headers['accept-language'] || '').slice(0, 20),
       });
     } catch (e) { console.warn('Посещение не записано:', e.message); }
   }

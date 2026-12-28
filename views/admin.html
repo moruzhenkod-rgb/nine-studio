@@ -177,7 +177,12 @@
       </div>
       <p class="form__error" id="visitError" role="alert" hidden></p>
       <div class="kpis kpis--4" id="visitKpis"></div>
+      <div class="kpis kpis--4" id="detKpis"></div>
       <div class="board">
+        <div class="block block--wide" id="detTalk" hidden>
+          <div class="block__head"><h3 data-i18n="adm.det.talk">Коротко о гостях</h3><span class="block__hint" id="detSum"></span></div>
+          <ul class="vtalk" id="detTalkList"></ul>
+        </div>
         <div class="block block--wide">
           <div class="block__head"><h3 id="visitChartTitle"></h3><span class="block__hint" id="visitRead" role="status"></span></div>
           <div class="vchart" id="visitChart" role="group" tabindex="0"></div>
@@ -193,17 +198,31 @@
           <ul class="vlist" id="visitPages"></ul>
         </div>
         <div class="block block--wide">
-          <div class="block__head"><h3 data-i18n="adm.det.blocks">Главная страница: где останавливались</h3><span class="block__hint" id="detSum"></span></div>
+          <div class="block__head"><h3 data-i18n="adm.det.blocks">Главная страница: где останавливались</h3></div>
           <p class="muted vnote" data-i18n="adm.det.blocksText"></p>
-          <div class="vtable" id="detBlocks"></div>
+          <ol class="vmap" id="detBlocks"></ol>
+        </div>
+        <div class="block block--wide">
+          <div class="block__head"><h3 data-i18n="adm.det.projects">Какие проекты заметили</h3></div>
+          <p class="muted vnote" data-i18n="adm.det.projectsText"></p>
+          <div class="vtable vtable--wide" id="detProjects"></div>
         </div>
         <div class="block block--half">
           <div class="block__head"><h3 data-i18n="adm.det.clicks">Куда нажимали</h3></div>
           <ul class="vlist" id="detClicks"></ul>
         </div>
         <div class="block block--half">
-          <div class="block__head"><h3 data-i18n="adm.det.projects">Какие проекты заметили</h3></div>
-          <div class="vtable" id="detProjects"></div>
+          <div class="block__head"><h3 data-i18n="adm.det.sources">Откуда приходят заинтересованные</h3></div>
+          <div class="vtable" id="detSources"></div>
+        </div>
+        <div class="block block--half">
+          <div class="block__head"><h3 data-i18n="adm.det.hours">Во сколько заходят</h3></div>
+          <div class="vchart vchart--hours" id="detHours" role="img"></div>
+          <div class="vchart__ends"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+        </div>
+        <div class="block block--half">
+          <div class="block__head"><h3 data-i18n="adm.det.devices">С чего заходят</h3></div>
+          <div class="vchips" id="detDevices"></div>
         </div>
         <div class="block block--wide">
           <div class="block__head"><h3 data-i18n="adm.det.paths">Путь каждого гостя</h3></div>

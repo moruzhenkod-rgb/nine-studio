@@ -1,4 +1,4 @@
-// Сообщает серверу, что страницу открыли и что на главной смотрели и нажимали.
+// Сообщает серверу, что страницу открыли, что на главной смотрели и нажимали и сколько были в демо.
 // Без cookie, без данных о человеке и без введённого текста: см. lib/visits.js
 (() => {
   // Браузер, в котором открывали админку, не считается
@@ -13,11 +13,13 @@
   else document.addEventListener('visibilitychange', opened, { once: true });
   document.addEventListener('project-look', (e) => send({ project: e.detail }));
 
-  /* ---------- Подробности: только главная ---------- */
+  /* ---------- Подробности: блоки главной, в демо только время ---------- */
   const blocks = [...document.querySelectorAll('[data-track]')];
   // Кто попросил браузер не следить, того считаем только как посещение
-  if (!blocks.length || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
 
+  const PLACE = blocks.length ? 'block' : 'demo';
+  const DEMO = location.pathname; // сразу: демо может менять адрес само
   const TICK = 500;
   const STAY = 1000; // меньше секунды — просто пролистали
   const IDLE = 60_000; // минуту ничего не трогали — скорее всего, отошли
@@ -39,6 +41,7 @@
     return end > 0 ? Math.min(line, end - 1) : line;
   }
   function current() {
+    if (!blocks.length) return { what: DEMO, projects: [] };
     if (gallery.open) return { what: 'gallery', projects: [gallery.dataset.project] };
     if (dialog.open) return { what: 'form', projects: [] };
     const y = eyeLine();
@@ -59,7 +62,7 @@
     item.counted = true;
   }
   function flush() {
-    keep(block, 'block', block?.what);
+    keep(block, PLACE, block?.what);
     cards.forEach((c, id) => keep(c, 'project', id));
     sent = performance.now();
     while (queue.length) send({ steps: queue.splice(0, 50) });
@@ -71,7 +74,7 @@
     if (document.visibilityState !== 'visible' || now - active > IDLE) return;
     const { what, projects } = current();
     if (what !== block?.what) {
-      keep(block, 'block', block?.what);
+      keep(block, PLACE, block?.what);
       block = what ? { what, ms: 0, counted: false } : null;
     }
     if (block) block.ms += passed;
@@ -81,7 +84,9 @@
       if (!cards.has(id)) cards.set(id, { ms: 0, counted: false });
       cards.get(id).ms += passed;
     });
-    if (now - sent > (queue.length ? 3000 : 15_000)) flush();
+    // Новое отправляется быстро: телефон может закрыть страницу без предупреждения
+    const fresh = queue.length || (block && !block.counted && block.ms >= STAY);
+    if (now - sent > (fresh ? 3000 : 10_000)) flush();
   }
   function clicked(what) {
     active = performance.now();
@@ -93,7 +98,7 @@
   setInterval(tick, TICK);
   ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchmove'].forEach((ev) => window.addEventListener(ev, () => { active = performance.now(); }, { passive: true, capture: true }));
   // capture: раньше обработчиков страницы, пока нажатая кнопка ещё на месте
-  document.addEventListener('click', (e) => {
+  if (blocks.length) document.addEventListener('click', (e) => {
     const node = e.target.closest('[data-click]');
     if (node) return clicked(node.dataset.click);
     if (e.target.closest('dialog, a, button, input, textarea')) return undefined;

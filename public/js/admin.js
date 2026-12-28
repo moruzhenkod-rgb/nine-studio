@@ -359,30 +359,98 @@
     return undefined;
   }
 
-  function renderDetails(d, visitors) {
-    $('#detSum').textContent = d.since ? fillText('adm.det.sum', { n: count(d.guests), v: count(visitors), d: dayText(d.since) }) : '';
+  const langName = (id) => { try { return new Intl.DisplayNames([locale()], { type: 'language' }).of(id); } catch { return id; } };
+  const orOther = (id, name = (x) => x) => (!id || id === 'other' ? t('adm.det.other') : name(id));
+
+  /** Выводы словами. Каждая фраза появляется, только если для неё есть данные */
+  function talk(v, d) {
+    const say = (key, values) => fillText(`adm.talk.${key}`, values);
+    const lines = [];
+    const page = d.blocks.filter((b) => !['gallery', 'form'].includes(b.id));
+    const longest = page.filter((b) => b.visitors).sort((x, y) => y.ms - x.ms)[0];
+    if (longest) lines.push(say('longest', { x: blockName(longest.id), t: lasted(longest.ms) }));
+    const exit = [...page].sort((x, y) => y.left - x.left)[0];
+    if (exit.left > 1) lines.push(say('exit', { x: blockName(exit.id), n: count(exit.left), g: count(d.guests) }));
+    const top = d.projects[0];
+    if (top && (top.opened || top.shots)) lines.push(say('top', { x: projectName(top.id), n: count(top.opened), s: count(top.shots) }));
+    else if (top) lines.push(say('noOpen', { x: projectName([...d.projects].sort((x, y) => y.ms - x.ms)[0].id) }));
+    if (d.cardMiss) lines.push(say('miss', { n: count(d.cardMiss) }));
+    if (d.formOpened) lines.push(say('form', { n: count(d.formOpened), s: count(d.formSent) }));
+    const peak = [...v.hours].sort((x, y) => y.visitors - x.visitors)[0];
+    if (v.period.visitors >= 5 && peak.visitors > 1) lines.push(say('hour', { a: String(peak.id).padStart(2, '0'), b: String((peak.id + 1) % 24).padStart(2, '0') }));
+    if (d.guests < 10) lines.push(say('few', { n: count(d.guests) }));
+    return lines;
+  }
+
+  function renderDetails(v) {
+    const d = v.details;
     const num = (n) => (n ? count(n) : '–');
-    const time = (r) => (r.visitors ? lasted(r.ms) : '–');
-    vtable($('#detBlocks'), ['adm.det.block', 'adm.det.reached', 'adm.det.time', 'adm.det.left'], d.guests ? d.blocks.map((b) => ({
-      name: blockName(b.id), share: b.visitors / d.guests, cells: [b.visitors ? `${count(b.visitors)} · ${Math.round((b.visitors / d.guests) * 100)}%` : '–', time(b), num(b.left)],
-    })) : [], 'adm.det.none');
-    vtable($('#detProjects'), ['adm.det.project', 'adm.det.saw', 'adm.det.time', 'adm.det.shots', 'adm.det.opened'], d.projects.map((p) => ({
-      name: projectName(p.id), share: d.guests ? p.visitors / d.guests : 0, cells: [num(p.visitors), time(p), num(p.shots), num(p.opened)],
+    const time = (ms) => (ms ? lasted(ms) : '–');
+    const ofAll = (n) => fillText('adm.det.of', { n: count(n), g: count(d.guests) });
+
+    $('#detKpis').hidden = !d.guests;
+    $('#detTalk').hidden = !d.guests;
+    if (d.guests) {
+      const tile = (key, value, small) => el('div', { class: 'kpi' }, el('span', { text: t(`adm.det.k.${key}`) }), el('b', { text: value }), el('small', { text: t(`adm.det.k.${small}`) }));
+      $('#detKpis').replaceChildren(tile('time', lasted(d.ms), 'timeSmall'), tile('projects', ofAll(d.projectsSeen), 'projectsSmall'), tile('looked', ofAll(d.looked), 'lookedSmall'), tile('quick', ofAll(d.quick), 'quickSmall'));
+      $('#detSum').textContent = fillText('adm.det.sum', { n: count(d.guests), v: count(v.period.visitors), d: dayText(d.since) });
+      $('#detTalkList').replaceChildren(...talk(v, d).map((text) => el('li', { text })));
+    }
+
+    // Карта страницы: ширина — сколько гостей дошло, высота и яркость — сколько смотрели
+    const longest = Math.max(1, ...d.blocks.map((b) => b.ms));
+    $('#detBlocks').replaceChildren(...(d.guests ? d.blocks.map((b) => {
+      const fill = el('i', { 'aria-hidden': 'true' });
+      fill.style.width = `${(b.visitors / d.guests) * 100}%`;
+      fill.style.opacity = String(0.1 + 0.28 * (b.ms / longest));
+      const row = el('li', { class: `${['gallery', 'form'].includes(b.id) ? 'is-window' : ''}${b.visitors ? '' : ' is-zero'}` }, fill,
+        el('b', { text: blockName(b.id) }),
+        el('span', { text: b.visitors ? `${ofAll(b.visitors)} · ${Math.round((b.visitors / d.guests) * 100)}%` : t('adm.det.nobody') }),
+        b.visitors ? el('strong', { text: lasted(b.ms) }) : null,
+        b.left ? el('small', { text: fillText('adm.det.leftHere', { n: count(b.left) }) }) : null);
+      row.style.minHeight = `${44 + Math.round(44 * (b.ms / longest))}px`;
+      return row;
+    }) : [el('li', { class: 'feed__empty', text: t('adm.det.none') })]));
+
+    vtable($('#detProjects'), ['adm.det.project', 'adm.det.saw', 'adm.det.time', 'adm.det.shots', 'adm.det.opened', 'adm.det.inDemo'], d.projects.map((p) => ({
+      name: projectName(p.id), share: d.guests ? p.visitors / d.guests : 0, cells: [num(p.visitors), time(p.ms), num(p.shots), num(p.opened), time(p.demo)],
+    })), 'adm.det.none');
+    vtable($('#detSources'), ['adm.det.source', 'adm.det.guests', 'adm.det.time', 'adm.det.toProjects', 'adm.det.interested'], d.sources.map((s) => ({
+      name: sourceName(s.id), share: s.visitors / d.guests, cells: [count(s.visitors), lasted(s.ms), num(s.projects), num(s.looked)],
     })), 'adm.det.none');
     vlist($('#detClicks'), d.clicks, clickName, 'adm.det.noClicks');
+
+    const most = Math.max(1, ...v.hours.map((h) => h.visitors));
+    const hourText = (h) => fillText('adm.det.hour', { h: String(h.id).padStart(2, '0'), n: count(h.visitors) });
+    $('#detHours').setAttribute('aria-label', v.hours.filter((h) => h.visitors).map(hourText).join(', ') || t('adm.visits.none'));
+    $('#detHours').replaceChildren(...v.hours.map((h) => {
+      const bar = el('i', { class: h.visitors ? '' : 'is-zero' });
+      if (h.visitors) bar.style.height = `${(h.visitors / most) * 100}%`;
+      return el('span', { title: hourText(h) }, h.visitors ? el('b', { text: count(h.visitors) }) : null, bar);
+    }));
+    const groups = [['system', v.systems], ['browser', v.browsers], ['lang', v.langs, langName]].filter(([, rows]) => rows.length);
+    $('#detDevices').replaceChildren(...(groups.length ? groups.map(([key, rows, name]) => el('div', {}, el('h4', { text: t(`adm.det.${key}`) }),
+      el('p', {}, ...rows.map((r) => el('span', { class: 'vchip' }, orOther(r.id, name), el('b', { text: count(r.visitors) })))))) : [el('p', { class: 'feed__empty', text: t('adm.det.none') })]));
 
     // Раскрытые гости остаются раскрытыми, когда приходят новые данные
     const box = $('#detPaths');
     const open = new Set($$('details[open]', box).map((x) => x.dataset.at));
+    const stepName = (s) => (s.kind === 'block' ? blockName(s.what) : s.kind === 'demo' ? fillText('adm.det.demo', { x: projectName(s.what) }) : s.kind === 'page' ? fillText('adm.det.page', { x: pageName(s.what) }) : clickName(s.what));
     box.replaceChildren(...(d.paths.length ? d.paths.map((g) => {
+      const stays = g.steps.filter((s) => s.ms);
+      const tags = [g.online && 'online', g.opened && 'opened', g.shots && 'shots', g.quick && !g.online && 'quick'].filter(Boolean);
       const row = el('details', { 'data-at': String(g.at) },
         el('summary', {},
           el('b', { text: new Date(g.at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }),
-          el('span', { text: sourceName(g.source) }), el('span', { text: t(g.phone ? 'adm.det.phone' : 'adm.det.pc') }),
-          el('span', { class: 'vpaths__ms', text: lasted(g.ms) })),
-        el('ol', {}, ...g.steps.map((s) => el('li', { class: `is-${s.kind}` },
-          el('span', { text: s.kind === 'block' ? blockName(s.what) : s.kind === 'page' ? fillText('adm.det.page', { x: pageName(s.what) }) : clickName(s.what) }),
-          s.kind === 'block' ? el('small', { text: lasted(s.ms) }) : null))));
+          el('span', { text: [sourceName(g.source), g.system ? orOther(g.system) : t(g.phone ? 'adm.det.phone' : 'adm.det.pc'), g.browser && g.browser !== sourceName(g.source) && orOther(g.browser), g.lang && orOther(g.lang, langName)].filter(Boolean).join(' · ') }),
+          ...tags.map((x) => el('span', { class: `vtag vtag--${x}`, text: t(`adm.det.t.${x}`) })),
+          el('span', { class: 'vpaths__ms', text: lasted(g.ms) }),
+          el('span', { class: 'vline', 'aria-hidden': 'true' }, ...stays.map((s) => {
+            const part = el('i', { class: s.kind === 'demo' || ['projects', 'gallery'].includes(s.what) ? 'is-work' : '', title: `${stepName(s)}: ${lasted(s.ms)}` });
+            part.style.flexGrow = String(s.ms);
+            return part;
+          }))),
+        el('ol', {}, ...g.steps.map((s) => el('li', { class: `is-${s.kind}` }, el('span', { text: stepName(s) }), s.ms ? el('small', { text: lasted(s.ms) }) : null))));
       row.open = open.has(String(g.at));
       return row;
     }) : [el('p', { class: 'feed__empty', text: t('adm.det.none') })]));
@@ -423,7 +491,7 @@
 
     vlist($('#visitSources'), v.sources, sourceName);
     vlist($('#visitPages'), v.pages, pageName);
-    renderDetails(v.details, v.period.visitors);
+    renderDetails(v);
 
     const strip = $('#visitStrip');
     strip.hidden = false;
