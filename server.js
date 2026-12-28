@@ -59,7 +59,7 @@ const requireAdmin = (req, res, next) => {
 /* ---------- Публичная часть: проекты и отзывы ---------- */
 
 const publicProject = (p) => ({
-  id: p.id, title: p.title, description: p.description, tags: p.tags, year: p.year, url: p.url,
+  id: p.id, title: p.title, description: p.description, tags: p.tags, areas: p.areas || [], year: p.year, url: p.url,
   images: (p.images || []).map((name) => `/uploads/${name}`),
 });
 
@@ -483,6 +483,9 @@ app.post('/api/admin/ideas/:id/to-task', (req, res) => {
 
 /* ---------- Проекты (портфолио) ---------- */
 
+// Направления для фильтра на сайте
+const AREAS = ['frontend', 'backend', 'db', 'mobile', 'ai', 'devops'];
+
 function cleanProject(body, existing = {}) {
   const p = { ...existing };
   const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -498,6 +501,10 @@ function cleanProject(body, existing = {}) {
   if ('tags' in body) {
     if (!Array.isArray(body.tags)) return { error: 'invalid_tags' };
     p.tags = body.tags.map((t) => str(t, 24)).filter(Boolean).slice(0, 8);
+  }
+  if ('areas' in body) {
+    if (!Array.isArray(body.areas)) return { error: 'invalid_areas' };
+    p.areas = AREAS.filter((a) => body.areas.includes(a));
   }
   if ('year' in body) {
     const y = body.year === '' || body.year === null ? null : Number(body.year);
@@ -522,7 +529,7 @@ app.post('/api/admin/projects', (req, res) => {
   if (error) return res.status(400).json({ error });
   const state = db.load();
   const created = {
-    id: db.newId(), description: { ru: '', de: '' }, tags: [], images: [], year: null, url: '', visible: true,
+    id: db.newId(), description: { ru: '', de: '' }, tags: [], areas: [], images: [], year: null, url: '', visible: true,
     order: state.projects.reduce((m, p) => Math.max(m, p.order), -1) + 1,
     ...project, createdAt: new Date().toISOString(),
   };

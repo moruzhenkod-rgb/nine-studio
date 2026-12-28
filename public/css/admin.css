@@ -659,3 +659,7 @@ select.input { cursor: pointer; }
 .seclog__item--ok > i { background: var(--green); }
 .seclog__item--warn > i { background: var(--amber); }
 .seclog__item--bad > i { background: var(--red); }
+
+/* Направления проекта */
+.areas { border: 0; padding: 0; margin: 0; min-width: 0; }
+.areas__list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 8px; }

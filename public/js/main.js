@@ -77,13 +77,35 @@ document.addEventListener('DOMContentLoaded', () => {
   let projects = null;
   let projectsFailed = false;
 
+  const AREAS = ['frontend', 'backend', 'db', 'mobile', 'ai', 'devops'];
+  let area = '';
+
+  function renderFilters() {
+    const box = $('#projectFilters');
+    const inArea = (a) => projects.filter((p) => (p.areas || []).includes(a)).length;
+    const used = projectsFailed ? [] : AREAS.filter(inArea);
+    box.hidden = used.length < 2;
+    if (!used.includes(area)) area = '';
+    box.replaceChildren(...['', ...used].map((a) => {
+      const b = el('button', { type: 'button', class: 'filter', 'aria-pressed': String(a === area) },
+        t(a ? `area.${a}` : 'projects.all'), el('span', { text: String(a ? inArea(a) : projects.length) }));
+      b.addEventListener('click', () => {
+        area = a;
+        renderProjects();
+        $('[aria-pressed="true"]', box).focus({ preventScroll: true });
+      });
+      return b;
+    }));
+  }
+
   function renderProjects() {
     const box = $('#projectList');
     box.setAttribute('aria-busy', 'false');
+    renderFilters();
     if (projectsFailed) return box.replaceChildren(el('p', { class: 'projects__empty', text: t('projects.error') }));
     if (!projects.length) return box.replaceChildren(el('p', { class: 'projects__empty', text: t('projects.empty') }));
 
-    box.replaceChildren(...projects.map((p) => {
+    box.replaceChildren(...projects.filter((p) => !area || (p.areas || []).includes(area)).map((p) => {
       const desc = (p.description && (p.description[lang()] || p.description.ru || p.description.de)) || '';
       const badge = el('span', { class: 'project__badge', text: initials(p.title), 'aria-hidden': 'true' });
       badge.style.background = colorFor(p.title);

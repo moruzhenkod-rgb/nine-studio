@@ -641,6 +641,7 @@
     projectForm.descRu.value = p ? p.description.ru : '';
     projectForm.descDe.value = p ? p.description.de : '';
     projectForm.tags.value = p ? p.tags.join(', ') : '';
+    $$('[name="areas"]', projectForm).forEach((c) => { c.checked = Boolean(p && (p.areas || []).includes(c.value)); });
     projectForm.year.value = p && p.year ? p.year : '';
     projectForm.url.value = p ? p.url : '';
     projectForm.visible.checked = p ? p.visible : true;
@@ -667,6 +668,7 @@
       title,
       description: { ru: projectForm.descRu.value, de: projectForm.descDe.value },
       tags: projectForm.tags.value.split(',').map((x) => x.trim()).filter(Boolean),
+      areas: $$('[name="areas"]:checked', projectForm).map((c) => c.value),
       year: projectForm.year.value || null,
       url: projectForm.url.value.trim(),
       visible: projectForm.visible.checked,
