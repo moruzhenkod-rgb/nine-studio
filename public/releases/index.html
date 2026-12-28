@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GLEIS — путь кода до сайта</title>
+  <meta name="description" content="Как новая версия Nine Studio проходит тесты и сама попадает на сервер: живая история выпусков и откатов. Демо-проект Nine Studio.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231746c9'/><path d='M4 16h24' stroke='white' stroke-width='4'/><circle cx='16' cy='16' r='5.5' fill='%231746c9' stroke='white' stroke-width='4'/></svg>">
+  <link rel="stylesheet" href="/css/releases.css">
+  <script src="/js/releases.js" defer></script>
+  <script src="/js/visit.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/releases/">GLEIS</a>
+    <a class="back" href="/#projects" data-t="back"></a>
+    <div class="langs" role="group" aria-label="Язык / Sprache"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="de">DE</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <h1 data-t="title"></h1>
+      <p data-t="lead"></p>
+    </section>
+    <p class="note" id="note" role="status" hidden></p>
+    <section class="now" aria-labelledby="nowTitle">
+      <h2 id="nowTitle"></h2>
+      <p class="now__meta" id="nowMeta"></p>
+      <ol class="line" id="line"></ol>
+    </section>
+    <section aria-labelledby="listTitle">
+      <h2 id="listTitle" data-t="list"></h2>
+      <div class="board" id="board"></div>
+    </section>
+    <section class="how">
+      <div><h3 data-t="how1"></h3><p data-t="how1t"></p></div>
+      <div><h3 data-t="how2"></h3><p data-t="how2t"></p></div>
+      <div><h3 data-t="how3"></h3><p data-t="how3t"></p></div>
+    </section>
+  </main>
+  <footer><span data-t="demo"></span> <a data-t="code1" href="https://github.com/moruzhenkod-rgb/nine-studio/blob/main/.github/workflows/ci.yml"></a> <a data-t="code2" href="https://github.com/moruzhenkod-rgb/nine-studio/blob/main/deploy/autodeploy.sh"></a></footer>
+</body>
+</html>

@@ -11,16 +11,45 @@ STATE=${STATE:-/var/lib/nine-studio-deploy}
 SITE=${SITE:-https://ninestudio.atas-team.com}
 TRIES=${TRIES:-40}
 PAUSE=${PAUSE:-3}
+NGINX=${NGINX:-docker-nginx-1}
+# Иначе у образа каждый раз новый номер и перезапускаются даже неизменённые демо
+export BUILDX_NO_DEFAULT_ATTESTATIONS=1
 SERVICES=(ninestudio booking sales status)
-PATHS=(/ /api/projects /demos/konfigurator/ /demos/cafe/ /demos/booking/ /demos/sales/ /demos/status/)
+PATHS=(/ /api/projects /releases/ /demos/konfigurator/ /demos/cafe/ /demos/booking/ /demos/sales/ /demos/status/)
 
 compose() { docker compose -f "$REPO/deploy/docker-compose.yml" "$@"; }
 container() { [ "$1" = ninestudio ] && echo ninestudio || echo "ninestudio-$1"; }
 say() { echo "$(date '+%F %T') $*"; }
 
+# Пробный запуск новой версии отдельно от посетителей: пустая база, без сети и бота
+starts() {
+  local i ok=1
+  docker rm -f ninestudio-try >/dev/null 2>&1
+  docker run -d --name ninestudio-try --network none --memory 512m --read-only --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 \
+    -e SESSION_SECRET=try deploy-ninestudio:latest >/dev/null || return 1
+  for ((i = 0; i < 15; i++)); do
+    sleep "$PAUSE"
+    if docker exec ninestudio-try wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1; then ok=0; break; fi
+  done
+  [ $ok = 0 ] || docker logs --tail 15 ninestudio-try
+  docker rm -f ninestudio-try >/dev/null 2>&1
+  return $ok
+}
+
+# После пересоздания у контейнера может быть другой адрес, а nginx помнит прежний.
+# Перечитывание настроек не обрывает остальные сайты; при ошибке в них оно не выполняется
+switch() {
+  compose up -d --no-build 2>&1 | grep -v -E 'Running|Creat|Recreat|Start|Wait'
+  [ "${PIPESTATUS[0]}" = 0 ] || return 1
+  docker exec "$NGINX" nginx -t >/dev/null 2>&1 && docker exec "$NGINX" nginx -s reload >/dev/null 2>&1
+  return 0
+}
+
 healthy() {
   local i s p ok
   for ((i = 0; i < TRIES; i++)); do
+    # Падает снова и снова: ждать дальше незачем
+    [ "$(docker inspect -f '{{.RestartCount}}' ninestudio 2>/dev/null || echo 0)" -ge 3 ] && return 1
     ok=1
     for s in "${SERVICES[@]}"; do
       [ "$(docker inspect -f '{{.State.Health.Status}}' "$(container "$s")" 2>/dev/null)" = healthy ] || { ok=0; break; }
@@ -68,20 +97,20 @@ main() {
   done
   git -C "$REPO" reset -q --hard "$new"
 
-  if ! compose build -q "${SERVICES[@]}"; then
+  if ! compose build -q "${SERVICES[@]}" || ! starts; then
     # Сайт при этом не трогали: работает прошлая версия
     for s in "${SERVICES[@]}"; do docker tag "${keep[$s]}" "deploy-$s:latest"; done
     git -C "$REPO" reset -q --hard "$old"
     echo "$new" >"$STATE/failed"
     record "$new" build_failed $((SECONDS - started))
-    say "Не собралось, осталась ${old:0:7}"
+    say "Не собралась или не запустилась, осталась ${old:0:7}"
     return 1
   fi
 
   cp -p "$DATA/db.json" "$DATA/db.json.auto-$(date +%Y%m%d-%H%M%S)"
   ls -1t "$DATA"/db.json.auto-* | tail -n +11 | xargs -r rm -f --
 
-  if compose up -d --no-build && healthy; then
+  if switch && healthy; then
     echo "$new" >"$STATE/current"
     record "$new" ok $((SECONDS - started))
     for s in "${SERVICES[@]}"; do
@@ -99,7 +128,7 @@ main() {
   for s in "${SERVICES[@]}"; do docker tag "${keep[$s]}" "deploy-$s:latest"; done
   git -C "$REPO" reset -q --hard "$old"
   echo "$new" >"$STATE/failed"
-  compose up -d --no-build
+  switch
   if healthy; then record "$new" rolled_back $((SECONDS - started)); say "Прошлая версия работает"; else record "$new" broken $((SECONDS - started)); say "ВНИМАНИЕ: прошлая версия тоже не отвечает"; fi
   return 1
 }

@@ -76,7 +76,12 @@ const publicProject = (p) => ({
 let visits = null;
 try { visits = require('./lib/visits').createVisits(path.join(db.DATA_DIR, 'visits.db')); } catch (e) { console.warn('Счётчик посещений не запустился:', e.message); }
 const demoPages = () => { try { return fs.readdirSync(path.join(PUBLIC, 'demos')); } catch { return []; } };
-const PAGES = new Set(['/', ...demoPages().map((d) => `/demos/${d}/`)]);
+const PAGES = new Set(['/', '/releases/', ...demoPages().map((d) => `/demos/${d}/`)]);
+
+const releases = require('./lib/releases').createReleases(path.join(db.DATA_DIR, 'releases.json'));
+app.get('/api/releases', async (req, res) => {
+  res.set('Cache-Control', 'no-store').json(await releases());
+});
 
 app.post('/api/visit', (req, res) => {
   const { page, project, ref, from } = req.body || {};

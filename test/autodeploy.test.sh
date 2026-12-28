@@ -8,14 +8,18 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 cat > "$T/bin/docker" <<'D'
 #!/usr/bin/env bash
 v=$(cat "$REPO/version")
+latest=$(cat "$T/img/latest")
 case "$1 ${2:-}" in
-  "inspect -f") [[ $3 == *Health* ]] && { [ "$(cat "$T/img/run")" = bad ] && echo unhealthy || echo healthy; } || cat "$T/img/run";;
-  "compose -f") case "$4" in build) [ "$v" = nobuild ] && exit 1; echo "$v" >"$T/img/latest";; up) cp "$T/img/latest" "$T/img/run"; echo up >>"$T/ups";; esac;;
+  "inspect -f") [[ $3 == *Restart* ]] && { [ "$(cat "$T/img/run")" = crash ] && echo 5 || echo 0; exit; }; [[ $3 == *Health* ]] && { [ "$(cat "$T/img/run")" = bad ] && echo unhealthy || echo healthy; } || cat "$T/img/run";;
+  "compose -f") case "$4" in build) [ "$v" = nobuild ] && exit 1; echo "$v" >"$T/img/latest";; up) cp "$T/img/latest" "$T/img/run"; echo up >>"$T/ups"; touch "$T/stale";; esac;;
   "image inspect") [[ $5 == *latest ]] && cat "$T/img/latest" || cat "$T/img/previous" 2>/dev/null;;
+  "exec ninestudio-try") [ "$latest" != nostart ];;
+  exec*) [[ $* == *reload* ]] && rm -f "$T/stale"; exit 0;;
   tag*) echo "$2" >"$T/img/${3##*:}";;
 esac
 D
-printf '#!/bin/sh\nexit 0\n' > "$T/bin/curl"
+# Пока nginx не перечитал адреса, сайт не отвечает
+printf '#!/bin/sh\n[ ! -f "$T/stale" ]\n' > "$T/bin/curl"
 command -v flock >/dev/null || printf '#!/bin/sh\nexit 0\n' > "$T/bin/flock"
 chmod +x "$T"/bin/*
 git init -q -b main "$T/src"; mkdir "$T/src/deploy"; echo '{}' > "$DATA/db.json"
@@ -30,6 +34,8 @@ put v2; is "обновление" "$(run)" 0; is "работает v2" "$(cat "$
 put bad; is "сломанная версия" "$(run)" 1; is "вернулась v2" "$(cat "$T/img/run") $(cat "$REPO/version")" "v2 v2"; is "журнал отката" "$(last)" rolled_back
 n=$(ups); is "повтор не ставит сломанную" "$(run) $(ups)" "0 $n"
 put nobuild; is "не собралось" "$(run)" 1; is "сайт не тронут" "$(cat "$T/img/run") $(ups) $(last)" "v2 $n build_failed"
+put nostart; is "не запустилась" "$(run) $(cat "$T/img/run") $(ups) $(last) $(cat "$T/img/latest")" "1 v2 $n build_failed v2"
+put crash; is "падает на настоящей базе" "$(run) $(cat "$T/img/run") $(last)" "1 v2 rolled_back"
 put v3; is "исправление" "$(run) $(cat "$T/img/run")" "0 v3"
 echo правка > "$REPO/version"; put v4; is "ручные правки не затираются" "$(run) $(cat "$REPO/version")" "1 правка"
 is "копии базы" "$(ls "$DATA" | grep -c auto-)" "$(ls "$DATA" | grep auto- | sort -u | wc -l | tr -d ' ')"
