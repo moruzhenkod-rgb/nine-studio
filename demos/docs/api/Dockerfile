@@ -5,7 +5,7 @@ COPY src/download.ts models.lock.json ./src/
 RUN mv src/models.lock.json . && MODELS_DIR=/models node --disable-warning=ExperimentalWarning src/download.ts
 
 FROM node:22-slim
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=3004 MODELS_DIR=/models THREADS=2 ONNXRUNTIME_NODE_INSTALL_CUDA=skip MALLOC_ARENA_MAX=2
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3004 MODELS_DIR=/models THREADS=2 ONNXRUNTIME_NODE_INSTALL_CUDA=skip MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=65536 MALLOC_TRIM_THRESHOLD_=131072
 WORKDIR /api
 COPY --from=models /models /models
 COPY package.json package-lock.json ./
