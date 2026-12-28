@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ? el('a', { class: 'project__link', href: p.url, target: '_blank', rel: 'noopener noreferrer' },
           el('span', { text: t('projects.open') }), svg(ARROW))
         : null;
+      if (link) link.addEventListener('click', () => looked(p));
       const images = p.images || [];
       let cover = null;
       if (images.length) {
@@ -147,7 +148,11 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#galleryNext').hidden = !many;
   }
 
+  // Для счётчика: каким проектом заинтересовались
+  const looked = (p) => document.dispatchEvent(new CustomEvent('project-look', { detail: p.id }));
+
   function openGallery(p, i) {
+    looked(p);
     galleryList = p.images;
     $('#galleryTitle').textContent = p.title;
     galleryImg.alt = p.title;

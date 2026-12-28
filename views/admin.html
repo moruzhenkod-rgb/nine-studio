@@ -22,6 +22,10 @@
       <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4v3h6V4zM4 20h6v-3H4z"/></svg>
       <span class="rail__tip" data-i18n="adm.nav.overview">Обзор</span>
     </a>
+    <a href="#visits" class="rail__link" data-view-link="visits" data-key="9">
+      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span class="rail__tip" data-i18n="adm.nav.visits">Посещения</span>
+    </a>
     <a href="#tasks" class="rail__link" data-view-link="tasks" data-key="2">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>
       <span class="rail__tip" data-i18n="adm.nav.tasks">Задачи</span>
@@ -110,6 +114,8 @@
         <kbd class="quick__kbd">Enter</kbd>
       </form>
 
+      <a href="#visits" class="vstrip" id="visitStrip" hidden></a>
+
       <div class="kpis">
         <a href="#tasks" class="kpi" data-filter-link="open"><span data-i18n="adm.kpi.open">Открыто</span><b id="kOpen">0</b></a>
         <a href="#tasks" class="kpi kpi--accent" data-filter-link="open"><span data-i18n="adm.kpi.today">На сегодня</span><b id="kToday">0</b></a>
@@ -156,6 +162,42 @@
           <ul class="feed" id="recentReviews"></ul>
         </div>
       </div>
+    </section>
+
+    <!-- ПОСЕЩЕНИЯ -->
+    <section class="view" data-view="visits" hidden>
+      <div class="toolbar">
+        <div class="seg" id="visitRange" role="group" data-i18n-aria="adm.visits.range">
+          <button type="button" class="seg__btn" data-days="1" data-i18n="adm.visits.today">Сегодня</button>
+          <button type="button" class="seg__btn" data-days="7" data-i18n="adm.visits.d7">7 дней</button>
+          <button type="button" class="seg__btn" data-days="30" data-i18n="adm.visits.d30">30 дней</button>
+          <button type="button" class="seg__btn" data-days="90" data-i18n="adm.visits.d90">90 дней</button>
+        </div>
+        <span class="toolbar__hint" id="visitOnline"></span>
+      </div>
+      <p class="form__error" id="visitError" role="alert" hidden></p>
+      <div class="kpis kpis--4" id="visitKpis"></div>
+      <div class="board">
+        <div class="block block--wide">
+          <div class="block__head"><h3 id="visitChartTitle"></h3><span class="block__hint" id="visitRead" role="status"></span></div>
+          <div class="vchart" id="visitChart" role="group" tabindex="0"></div>
+          <div class="vchart__ends" id="visitEnds"></div>
+        </div>
+        <div class="block block--half">
+          <div class="block__head"><h3 data-i18n="adm.visits.sources">Откуда пришли</h3></div>
+          <ul class="vlist" id="visitSources"></ul>
+        </div>
+        <div class="block block--half">
+          <div class="block__head"><h3 data-i18n="adm.visits.pages">Что смотрели</h3></div>
+          <ul class="vlist" id="visitPages"></ul>
+        </div>
+        <div class="block block--wide">
+          <div class="block__head"><h3 data-i18n="adm.visits.linkTitle">Ссылка для Threads</h3></div>
+          <p class="muted" data-i18n="adm.visits.linkText"></p>
+          <div class="vlink"><input class="input" id="visitLink" readonly data-i18n-aria="adm.visits.linkTitle"><button type="button" class="btn btn--primary" id="visitCopy" data-i18n="adm.visits.copy">Скопировать</button></div>
+        </div>
+      </div>
+      <p class="keys-hint keys-hint--show" data-i18n="adm.visits.how"></p>
     </section>
 
     <!-- ЗАДАЧИ -->

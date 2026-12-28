@@ -5,8 +5,9 @@
   "description": "Nine Studio — личный сайт: проекты, отзывы, админ-панель с задачами и Telegram",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
     "reset-admin": "node scripts/reset-admin.js"
   },
   "dependencies": {

@@ -5,8 +5,12 @@
   const lang = () => document.documentElement.lang || 'ru';
   const locale = () => (lang() === 'de' ? 'de-DE' : 'ru-RU');
 
-  const VIEWS = ['overview', 'tasks', 'ideas', 'reviews', 'projects', 'telegram', 'users', 'settings'];
+  const VIEWS = ['overview', 'tasks', 'ideas', 'reviews', 'projects', 'telegram', 'users', 'settings', 'visits'];
+  // Собственные визиты владельца счётчик не считает (public/js/visit.js)
+  try { localStorage.setItem('ninestudio.mine', '1'); } catch { /* приватный режим */ }
+
   const state = {
+    visits: null, visitDays: 30,
     tasks: [], ideas: [], users: [], projects: [], reviews: [], telegram: null, editingIdeaId: null,
     editingId: null, editingProjectId: null, reviewTab: 'pending', taskFilter: 'open', selTask: null,
     closedGroups: new Set(['done']), me: '',
@@ -278,6 +282,132 @@
       el('span', { class: 'tg-status__text' }, el('b', { text: t(title) }), el('small', { text: hint })),
       el('a', { href: '#telegram', class: 'btn btn--ghost btn--sm', text: t(on ? 'adm.tg.manage' : 'adm.tg.connect') }),
     );
+  }
+
+  /* ---------- Посещения ---------- */
+  const SOURCES = { threads: 'Threads', instagram: 'Instagram', facebook: 'Facebook', telegram: 'Telegram', google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', linkedin: 'LinkedIn', x: 'X', github: 'GitHub', youtube: 'YouTube' };
+  const fillText = (key, values) => t(key).replace(/\{(\w)\}/g, (_, k) => values[k] ?? '');
+  const dayText = (day, options = { day: 'numeric', month: 'long' }) => new Date(`${day}T12:00:00`).toLocaleDateString(locale(), options);
+  const count = (n) => n.toLocaleString(locale());
+  let visitAt = null;
+
+  async function loadVisits() {
+    const days = state.visitDays;
+    try {
+      const data = await api(`/api/admin/visits?days=${days}`);
+      if (days !== state.visitDays) return;
+      state.visits = data;
+      renderVisits();
+    } catch (err) {
+      if (err.message === 'unauthorized') return;
+      const box = $('#visitError');
+      box.dataset.key = err.code === 'visits_off' ? 'adm.visits.off' : 'adm.error.load';
+      box.textContent = t(box.dataset.key);
+      box.hidden = false;
+    }
+  }
+
+  function vlist(box, rows, name) {
+    const max = Math.max(1, ...rows.map((r) => r.visitors));
+    box.replaceChildren(...(rows.length ? rows.slice(0, 12).map((r) => {
+      const bar = el('i');
+      bar.style.width = `${(r.visitors / max) * 100}%`;
+      return el('li', {}, el('span', { text: name(r.id) }), el('b', { text: count(r.visitors) }), el('span', { class: 'vlist__bar', 'aria-hidden': 'true' }, bar));
+    }) : [el('li', { class: 'feed__empty', text: t('adm.visits.none') })]));
+  }
+
+  const pointName = (v, p) => (v.days === 1 ? `${String(p.id).padStart(2, '0')}:00` : dayText(p.id));
+  function readVisit() {
+    const v = state.visits;
+    const p = visitAt === null ? null : v.series[visitAt];
+    $('#visitRead').textContent = p ? fillText('adm.visits.point', { t: pointName(v, p), n: count(p.visitors), v: count(p.views) })
+      : fillText('adm.visits.sum', { n: count(v.period.visitors), p: count(v.phones) });
+    $$('#visitChart span').forEach((s, i) => s.classList.toggle('is-on', i === visitAt));
+  }
+
+  function renderVisits() {
+    const v = state.visits;
+    if (!v) return;
+    $('#visitError').hidden = true;
+    $$('#visitRange .seg__btn').forEach((b) => {
+      const on = Number(b.dataset.days) === state.visitDays;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $('#visitOnline').textContent = fillText('adm.visits.online', { n: count(v.online) });
+    const views = (x) => fillText('adm.visits.views', { n: count(x.views) });
+    const tile = (key, x, small, accent) => el('div', { class: `kpi${accent ? ' kpi--accent' : ''}` }, el('span', { text: t(key) }), el('b', { text: count(x.visitors), class: x.visitors ? '' : 'is-zero' }), el('small', { text: small }));
+    $('#visitKpis').replaceChildren(
+      tile('adm.visits.today', v.today, fillText('adm.visits.byNow', { n: count(v.yesterdayByNow.visitors) }), true),
+      tile('adm.visits.yesterday', v.yesterday, views(v.yesterday)),
+      tile('adm.visits.week', v.week, views(v.week)),
+      tile('adm.visits.total', v.total, v.since ? fillText('adm.visits.since', { d: dayText(v.since) }) : views(v.total)),
+    );
+
+    if (visitAt !== null && visitAt >= v.series.length) visitAt = null;
+    const max = Math.max(4, ...v.series.map((p) => p.visitors));
+    $('#visitChartTitle').textContent = t(v.days === 1 ? 'adm.visits.byHour' : 'adm.visits.byDay');
+    $('#visitChart').setAttribute('aria-label', $('#visitChartTitle').textContent);
+    $('#visitChart').replaceChildren(...v.series.map((p) => {
+      const bar = el('i', { class: p.visitors ? '' : 'is-zero' });
+      if (p.visitors) bar.style.height = `${(p.visitors / max) * 100}%`;
+      return el('span', {}, v.series.length <= 7 && p.visitors ? el('b', { text: count(p.visitors) }) : null, bar);
+    }));
+    const labels = v.series.length <= 7 ? v.series : [v.series[0], v.series[Math.floor(v.series.length / 2)], v.series.at(-1)];
+    $('#visitEnds').className = `vchart__ends${v.series.length <= 7 ? ' is-all' : ''}`;
+    $('#visitEnds').replaceChildren(...labels.map((p) => el('span', { text: v.days === 1 ? pointName(v, p) : dayText(p.id, { day: 'numeric', month: 'short' }) })));
+    readVisit();
+
+    vlist($('#visitSources'), v.sources, (id) => (id === 'direct' ? t('adm.visits.direct') : SOURCES[id] || id));
+    vlist($('#visitPages'), v.pages, (id) => {
+      if (id === '/') return t('adm.visits.home');
+      return id.startsWith('p:') ? state.projects.find((p) => p.id === id.slice(2))?.title || t('adm.visits.deleted') : id;
+    });
+
+    const strip = $('#visitStrip');
+    strip.hidden = false;
+    strip.replaceChildren(
+      el('span', { text: t('adm.nav.visits') }),
+      ...[['today', v.today], ['yesterday', v.yesterday], ['week', v.week]].map(([k, x]) => el('span', { class: 'vstrip__item' }, el('b', { text: count(x.visitors) }), el('small', { text: t(`adm.visits.${k}`) }))),
+      el('span', { class: 'block__more', text: t('adm.all') }),
+    );
+  }
+
+  $('#visitRange').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-days]');
+    if (!b) return;
+    state.visitDays = Number(b.dataset.days);
+    visitAt = null;
+    loadVisits();
+  });
+  {
+    const chart = $('#visitChart');
+    const at = (e) => {
+      const r = chart.getBoundingClientRect();
+      const n = state.visits?.series.length || 1;
+      visitAt = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n)));
+      if (state.visits) readVisit();
+    };
+    const off = () => { visitAt = null; if (state.visits) readVisit(); };
+    chart.addEventListener('pointermove', at);
+    chart.addEventListener('pointerdown', at);
+    chart.addEventListener('pointerleave', off);
+    chart.addEventListener('blur', off);
+    chart.addEventListener('keydown', (e) => {
+      const n = state.visits?.series.length;
+      const to = n && { ArrowLeft: (visitAt ?? n) - 1, ArrowRight: (visitAt ?? n - 2) + 1 }[e.key];
+      if (to === undefined || !n) return;
+      e.preventDefault();
+      visitAt = Math.min(n - 1, Math.max(0, to));
+      readVisit();
+    });
+    const link = $('#visitLink');
+    link.value = `${location.origin}/?from=threads`;
+    link.addEventListener('focus', () => link.select());
+    $('#visitCopy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(link.value); } catch { link.select(); document.execCommand('copy'); }
+      toast('adm.visits.copied');
+    });
   }
 
   /* ---------- Задачи ---------- */
@@ -1406,7 +1536,7 @@
     [['N'], 'adm.keys.newTask'],
     [['I'], 'adm.keys.newIdea'],
     [['/'], 'adm.keys.search'],
-    [['1', '…', '8'], 'adm.keys.views'],
+    [['1', '…', '9'], 'adm.keys.views'],
     [['J', 'K'], 'adm.keys.move'],
     [['X'], 'adm.keys.done'],
     [['E'], 'adm.keys.edit'],
@@ -1430,7 +1560,7 @@
     const key = e.key.toLowerCase();
     const view = currentView();
 
-    if (/^[1-8]$/.test(e.key)) { go(VIEWS[Number(e.key) - 1]); return; }
+    if (/^[1-9]$/.test(e.key)) { go(VIEWS[Number(e.key) - 1]); return; }
     if (key === 'n' || key === 'т') { e.preventDefault(); openTaskDialog(); return; }
     if (key === 'i' || key === 'ш') { e.preventDefault(); focusIdea(); return; }
     if (e.key === '/') {
@@ -1466,6 +1596,7 @@
     renderReviews();
     renderUsers();
     renderTelegramForm();
+    renderVisits();
     renderBar();
   }
 
@@ -1497,6 +1628,7 @@
       Object.assign(state, { tasks, users, telegram, projects, reviews, ideas });
       renderAll();
       loadSecurity();
+      loadVisits();
     } catch (err) {
       if (err.message !== 'unauthorized') toast('adm.error.load', 'error');
     }
@@ -1541,12 +1673,14 @@
     if (!('EventSource' in window)) return;
     const source = new EventSource('/api/admin/events');
     source.addEventListener('change', () => syncLive());
+    source.addEventListener('visit', () => loadVisits());
     // После обрыва связи браузер переподключится сам — заодно подтянем то, что пропустили
-    source.addEventListener('open', () => { live.classList.add('is-on'); syncLive(); });
+    source.addEventListener('open', () => { live.classList.add('is-on'); syncLive(); if (state.visits) loadVisits(); });
     source.addEventListener('error', () => live.classList.remove('is-on'));
   }
   listenLive();
   setInterval(() => { if (syncPending) syncLive(); }, 2000);
+  setInterval(() => { if (state.visits && document.visibilityState === 'visible') loadVisits(); }, 60000);
   setInterval(syncLive, 60000); // запасной вариант, если поток событий недоступен
   document.addEventListener('visibilitychange', syncLive);
 

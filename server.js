@@ -71,6 +71,31 @@ const publicProject = (p) => ({
   images: (p.images || []).map((name) => `/uploads/${name}`),
 });
 
+/* ---------- Посещения ---------- */
+// Если база счётчика не откроется, сайт работает дальше
+let visits = null;
+try { visits = require('./lib/visits').createVisits(path.join(db.DATA_DIR, 'visits.db')); } catch (e) { console.warn('Счётчик посещений не запустился:', e.message); }
+const demoPages = () => { try { return fs.readdirSync(path.join(PUBLIC, 'demos')); } catch { return []; } };
+const PAGES = new Set(['/', ...demoPages().map((d) => `/demos/${d}/`)]);
+
+app.post('/api/visit', (req, res) => {
+  const { page, project, ref, from } = req.body || {};
+  const shown = db.load().projects.filter((p) => p.visible);
+  // Страница демо и её карточка на главной — один и тот же проект
+  const hit = typeof project === 'string' ? shown.find((p) => p.id === project)
+    : PAGES.has(page) && page !== '/' ? shown.find((p) => { try { return new URL(p.url).pathname === page && p.url.includes(req.hostname); } catch { return false; } }) : null;
+  const known = typeof project === 'string' ? Boolean(hit) : PAGES.has(page);
+  if (known && visits && !isAdmin(req)) {
+    try {
+      visits.add({
+        ip: req.ip, ua: String(req.headers['user-agent'] || '').slice(0, 400), host: req.hostname,
+        page: hit ? `p:${hit.id}` : page, view: typeof project !== 'string', ref, from,
+      });
+    } catch (e) { console.warn('Посещение не записано:', e.message); }
+  }
+  res.status(204).end(); // ответ всегда одинаковый
+});
+
 app.get('/api/projects', (req, res) => {
   const list = db.load().projects
     .filter((p) => p.visible)
@@ -276,6 +301,12 @@ telegram.onSecurity((data) => {
 
 app.use('/api/admin', requireAdmin);
 
+app.get('/api/admin/visits', (req, res) => {
+  if (!visits) return res.status(503).json({ error: 'visits_off' });
+  const days = [1, 7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+  return res.json(visits.report(days));
+});
+
 app.get('/api/admin/me', (req, res) => res.json({ login: db.load().admin.login }));
 
 // Живые обновления (Server-Sent Events): вкладка админки узнаёт об изменениях сразу,
@@ -290,10 +321,13 @@ app.get('/api/admin/events', (req, res) => {
   res.write('retry: 3000\n\n');
   const onChange = () => res.write(`event: change\ndata: ${Date.now()}\n\n`);
   const ping = setInterval(() => res.write(': ping\n\n'), 25000); // держим соединение живым
+  const onVisit = () => res.write('event: visit\ndata: 1\n\n');
   db.events.on('change', onChange);
+  visits?.events.on('visit', onVisit);
   req.on('close', () => {
     clearInterval(ping);
     db.events.off('change', onChange);
+    visits?.events.off('visit', onVisit);
   });
 });
 
