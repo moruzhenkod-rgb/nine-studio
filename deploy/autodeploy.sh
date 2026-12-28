@@ -80,7 +80,7 @@ main() {
   flock -n 9 || return 0
 
   git -C "$REPO" fetch -q origin '+refs/heads/production:refs/remotes/origin/production' || { say "GitHub не ответил"; return 0; }
-  local new old started s before
+  local new old started s
   new=$(git -C "$REPO" rev-parse origin/production)
   [ -f "$STATE/current" ] || git -C "$REPO" rev-parse HEAD >"$STATE/current"
   old=$(cat "$STATE/current")
@@ -91,17 +91,22 @@ main() {
 
   started=$SECONDS
   say "Обновляю ${old:0:7} -> ${new:0:7}"
-  declare -A keep=()
-  for s in "${SERVICES[@]}"; do
-    keep[$s]=$(docker inspect -f '{{.Image}}' "$(container "$s")") || { say "Нет контейнера $s, не обновляю"; return 1; }
-  done
+  # Метка ставится до сборки: образ без метки Docker удаляет сразу.
+  # Если прошлый запуск оборвался, метки уже указывают на рабочую версию
+  if [ ! -f "$STATE/busy" ]; then
+    for s in "${SERVICES[@]}"; do
+      docker tag "deploy-$s:latest" "deploy-$s:previous" || { say "Нет образа $s, не обновляю"; return 1; }
+    done
+    touch "$STATE/busy"
+  fi
   git -C "$REPO" reset -q --hard "$new"
 
   if ! compose build -q "${SERVICES[@]}" || ! starts; then
     # Сайт при этом не трогали: работает прошлая версия
-    for s in "${SERVICES[@]}"; do docker tag "${keep[$s]}" "deploy-$s:latest"; done
+    for s in "${SERVICES[@]}"; do docker tag "deploy-$s:previous" "deploy-$s:latest"; done
     git -C "$REPO" reset -q --hard "$old"
     echo "$new" >"$STATE/failed"
+    rm -f "$STATE/busy"
     record "$new" build_failed $((SECONDS - started))
     say "Не собралась или не запустилась, осталась ${old:0:7}"
     return 1
@@ -112,23 +117,18 @@ main() {
 
   if switch && healthy; then
     echo "$new" >"$STATE/current"
+    rm -f "$STATE/busy"
     record "$new" ok $((SECONDS - started))
-    for s in "${SERVICES[@]}"; do
-      # Прошлый образ остаётся под меткой previous, позапрошлый больше не нужен
-      before=$(docker image inspect -f '{{.Id}}' "deploy-$s:previous" 2>/dev/null)
-      [ "$(docker image inspect -f '{{.Id}}' "deploy-$s:latest")" = "${keep[$s]}" ] && continue
-      docker tag "${keep[$s]}" "deploy-$s:previous"
-      [ -n "$before" ] && [ "$before" != "${keep[$s]}" ] && docker rmi "$before" >/dev/null 2>&1
-    done
     say "Готово за $((SECONDS - started)) с"
     return 0
   fi
 
   say "Версия ${new:0:7} не заработала, возвращаю ${old:0:7}"
-  for s in "${SERVICES[@]}"; do docker tag "${keep[$s]}" "deploy-$s:latest"; done
+  for s in "${SERVICES[@]}"; do docker tag "deploy-$s:previous" "deploy-$s:latest"; done
   git -C "$REPO" reset -q --hard "$old"
   echo "$new" >"$STATE/failed"
   switch
+  rm -f "$STATE/busy"
   if healthy; then record "$new" rolled_back $((SECONDS - started)); say "Прошлая версия работает"; else record "$new" broken $((SECONDS - started)); say "ВНИМАНИЕ: прошлая версия тоже не отвечает"; fi
   return 1
 }

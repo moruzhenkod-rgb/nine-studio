@@ -15,7 +15,8 @@ case "$1 ${2:-}" in
   "image inspect") [[ $5 == *latest ]] && cat "$T/img/latest" || cat "$T/img/previous" 2>/dev/null;;
   "exec ninestudio-try") [ "$latest" != nostart ];;
   exec*) [[ $* == *reload* ]] && rm -f "$T/stale"; exit 0;;
-  tag*) echo "$2" >"$T/img/${3##*:}";;
+  # Как настоящий Docker: метку можно поставить только на образ, у которого ещё есть метка
+  tag*) cp "$T/img/${2##*:}" "$T/img/${3##*:}";;
 esac
 D
 # Пока nginx не перечитал адреса, сайт не отвечает
@@ -37,6 +38,8 @@ put nobuild; is "не собралось" "$(run)" 1; is "сайт не трон
 put nostart; is "не запустилась" "$(run) $(cat "$T/img/run") $(ups) $(last) $(cat "$T/img/latest")" "1 v2 $n build_failed v2"
 put crash; is "падает на настоящей базе" "$(run) $(cat "$T/img/run") $(last)" "1 v2 rolled_back"
 put v3; is "исправление" "$(run) $(cat "$T/img/run")" "0 v3"
+git -C "$REPO" reset -q --hard "$(cat "$STATE/current")"; put v5; touch "$STATE/busy"; echo v3 >"$T/img/previous"; echo half >"$T/img/latest"; git -C "$T/src" rev-parse HEAD >/dev/null
+is "после обрыва" "$(run) $(cat "$T/img/run") $(cat "$T/img/previous") $([ -f "$STATE/busy" ]; echo $?)" "0 v5 v3 1"
 echo правка > "$REPO/version"; put v4; is "ручные правки не затираются" "$(run) $(cat "$REPO/version")" "1 правка"
 is "копии базы" "$(ls "$DATA" | grep -c auto-)" "$(ls "$DATA" | grep auto- | sort -u | wc -l | tr -d ' ')"
 [ $fail = 0 ] || { cat "$T/log"; exit 1; }
