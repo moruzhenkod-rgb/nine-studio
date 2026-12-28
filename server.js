@@ -44,6 +44,8 @@ const BOOKING = process.env.BOOKING_URL || 'http://127.0.0.1:3001';
 app.all('/api/booking', proxy.forward(BOOKING));
 const SALES = process.env.SALES_URL || 'http://127.0.0.1:3002';
 app.get('/api/sales/:name', proxy.forward(SALES));
+const STATUS = process.env.STATUS_URL || 'http://127.0.0.1:3003';
+app.all('/api/status/:name', proxy.forward(STATUS));
 // Обычные запросы — маленькие; загрузка скриншотов (base64) — до 12 МБ
 const smallJson = express.json({ limit: '50kb' });
 const bigJson = express.json({ limit: '12mb' });

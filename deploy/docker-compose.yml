@@ -12,6 +12,7 @@ services:
       DATA_DIR: /data
       BOOKING_URL: http://ninestudio-booking:3001
       SALES_URL: http://ninestudio-sales:3002
+      STATUS_URL: http://ninestudio-status:3003
     volumes:
       - /srv/nine-studio-data:/data
     networks:
@@ -92,8 +93,28 @@ services:
     mem_limit: 64m
     cpus: 0.25
 
+  # Демо «Страница статуса»: проверяет сайт и демо по их обычным адресам
+  status:
+    build: ../demos/status/api
+    container_name: ninestudio-status
+    restart: unless-stopped
+    environment:
+      SITE_URL: https://ninestudio.atas-team.com
+    volumes:
+      - status-data:/data
+    networks:
+      - atas-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    mem_limit: 128m
+    cpus: 0.25
+
 volumes:
   sales-mongo:
+  status-data:
 
 networks:
   sales-net:

@@ -106,6 +106,7 @@ cd /srv/nine-studio && git pull && docker compose -f deploy/docker-compose.yml u
 - `demos/cafe` — PAUZA, Telegram Mini App для кафе (React, TypeScript, Express). Адрес: `/demos/cafe/`, API: `/api/cafe`. Меню и цены — `shared/menu.ts` (общие для приложения и сервера), заказы и бот — `server/`. Заказы живут в памяти два часа. Бот подключается на сервере: `bash deploy/connect-cafe-bot.sh`.
 - `demos/booking` — KANTE, онлайн-запись: `web` (React, TypeScript) и `api` (NestJS, GraphQL, WebSocket). Адрес: `/demos/booking/`. API работает в отдельном контейнере `ninestudio-booking`, сайт передаёт ему запросы `/api/booking` (`lib/proxy.js`). Правила расписания — `api/src/schedule.ts`; у каждого посетителя своё расписание в памяти.
 - `demos/sales` — BILANZ, аналитика продаж: `web` (React, TypeScript, графики на SVG без библиотек) и `api` (Python, FastAPI). Адрес: `/demos/sales/`. Заказы лежат в MongoDB, готовые отчёты и ограничение частоты запросов — в Redis. Продажи придуманы: `api/app/generate.py`, каждую ночь добавляется новый день. Тесты: `python -m pytest` в `api` (без базы — `NO_DB=1`).
+- `demos/status` — PULS, страница статуса: `web` (Vue, TypeScript) и `api` (Node.js без сторонних пакетов, SQLite). Адрес: `/demos/status/`. Каждые 30 секунд проверяет сайт и остальные демо по их обычным адресам, новости приходят на страницу по Server-Sent Events. Правила сбоя — `api/src/watch.ts`. История хранится в томе `status-data`.
 
 ```
 cd demos/konfigurator   # или demos/cafe
