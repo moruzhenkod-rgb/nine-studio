@@ -8,7 +8,7 @@ export type Index = { docs: Doc[]; parts: Part[] };
 export type Quote = { doc: string; section: number; sentence: number };
 export type Answer = { state: 'found' | 'maybe' | 'none'; quotes: Quote[]; score: number };
 
-// Пороги подобраны на вопросах из test/questions.ts
+// Пороги подобраны на вопросах из test/sets/questions.ts
 const SECTIONS = 4;
 const FOUND = -3.5;
 const MAYBE = -5.5;

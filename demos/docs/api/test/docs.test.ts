@@ -4,8 +4,8 @@ import test, { after } from 'node:test';
 import { loadModels } from '../src/model.ts';
 import { ask, build } from '../src/search.ts';
 import { fromMarkdown, fromText, sentences } from '../src/text.ts';
-import { NEW } from './data/questions-new.ts';
-import { ANSWERED, MISSING } from './data/questions.ts';
+import { NEW } from './sets/questions-new.ts';
+import { ANSWERED, MISSING } from './sets/questions.ts';
 
 test('предложения не рвутся на сокращениях и датах', () => {
   assert.deepEqual(sentences('Срок до 31. März 2027. Danach verfällt er, z. B. bei Krankheit. Цена 5 руб. за час, т. е. дёшево.'), ['Срок до 31. März 2027.', 'Danach verfällt er, z. B. bei Krankheit.', 'Цена 5 руб. за час, т. е. дёшево.']);
