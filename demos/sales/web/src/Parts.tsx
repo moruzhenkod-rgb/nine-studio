@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Named, Pair, Product, Report } from './api.ts';
-import { euro, fill, num, percent } from './i18n.ts';
+import { euro, fill, locale, num, percent } from './i18n.ts';
 import type { Lang, T } from './i18n.ts';
 
 type Base = { t: T; lang: Lang };
@@ -36,7 +36,7 @@ export function Heat({ heat, t, lang }: Base & { heat: number[][] }) {
   const used = heat[0]!.map((_, h) => h).filter((h) => heat.some((d) => d[h]! > 0));
   const hours = used.length ? Array.from({ length: used.at(-1)! - used[0]! + 1 }, (_, i) => used[0]! + i) : [4, 5, 6, 7, 8, 9];
   // 5 января 2026 года — понедельник
-  const wd = (d: number, long = false) => new Intl.DateTimeFormat(lang, { weekday: long ? 'long' : 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 0, 5 + d));
+  const wd = (d: number, long = false) => new Intl.DateTimeFormat(locale(lang), { weekday: long ? 'long' : 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 0, 5 + d));
   const slot = (h: number) => `${h * 2}:00–${h * 2 + 2}:00`;
   return (
     <section className="card">

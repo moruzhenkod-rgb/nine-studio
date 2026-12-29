@@ -1,6 +1,6 @@
 import { createClient } from 'graphql-ws';
 
-export interface Service { id: string; ru: string; de: string; minutes: number; price: number }
+export interface Service { id: string; ru: string; de: string; en: string; minutes: number; price: number }
 export interface Master { id: string; name: string; skills: string[]; dayOff: number; lunch: number }
 export interface Salon { services: Service[]; masters: Master[]; dates: string[]; now: number }
 export interface Slot { start: number; free: boolean }
@@ -32,7 +32,7 @@ async function gql<T>(query: string, variables: object = {}): Promise<T> {
   return body.data;
 }
 const A = 'id date start minutes serviceId masterId guest own';
-export const getSalon = () => gql<{ salon: Salon }>('{ salon { services { id ru de minutes price } masters { id name skills dayOff lunch } dates now } }').then((d) => d.salon);
+export const getSalon = () => gql<{ salon: Salon }>('{ salon { services { id ru de en minutes price } masters { id name skills dayOff lunch } dates now } }').then((d) => d.salon);
 export const getSlots = (date: string, serviceId: string, masterId: string | null) => gql<{ slots: Slot[] }>('query($date:String!,$serviceId:ID!,$masterId:ID){ slots(date:$date,serviceId:$serviceId,masterId:$masterId){ start free } }', { date, serviceId, masterId }).then((d) => d.slots);
 export const getDay = (date: string) => gql<{ day: Appointment[] }>(`query($date:String!){ day(date:$date){ ${A} } }`, { date }).then((d) => d.day);
 export const book = (input: object) => gql<{ book: Appointment }>(`mutation($input:BookInput!){ book(input:$input){ ${A} } }`, { input }).then((d) => d.book);

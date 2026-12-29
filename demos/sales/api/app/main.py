@@ -19,6 +19,11 @@ from .report import Query, build
 
 KEEP = 770  # два года и запас на сравнение
 PER_MINUTE = 90
+HEAD = {
+    "ru": ["Товар", "Категория", "Продано, шт.", "Выручка, €", "Сравнение, €"],
+    "de": ["Produkt", "Kategorie", "Stück", "Umsatz, €", "Vergleich, €"],
+    "en": ["Product", "Category", "Sold", "Revenue (€)", "Comparison (€)"],
+}
 log = logging.getLogger("uvicorn.error")
 
 db = MongoClient(os.getenv("MONGO_URL", "mongodb://127.0.0.1:27017"), serverSelectionTimeoutMS=4000)[os.getenv("MONGO_DB", "bilanz")]
@@ -115,7 +120,7 @@ def parse(first: str, last: str, compare: str, stores: str, cats: str) -> Query:
 
 
 def get_report(q: Query) -> tuple[dict, bool]:
-    key = f"report:1:{q.key()}"
+    key = f"report:2:{q.key()}"
     try:
         if hit := cache.get(key):
             return json.loads(hit), True
@@ -146,7 +151,7 @@ def meta():
     if not ready():
         raise HTTPException(503, "warming")
     last = today() - timedelta(days=1)
-    names = lambda d: [{"id": k, "ru": v["ru"], "de": v["de"]} for k, v in d.items()]
+    names = lambda d: [{"id": k, "ru": v["ru"], "de": v["de"], "en": v["en"]} for k, v in d.items()]
     return {"last": last.isoformat(), "first": (last - timedelta(days=370)).isoformat(), "stores": names(STORES), "cats": names(CATEGORIES), "orders": db.orders.estimated_document_count()}
 
 
@@ -164,10 +169,11 @@ def report(request: Request, response: Response, first: str, last: str, compare:
 def export(request: Request, first: str, last: str, compare: str = "year", stores: str = "", cats: str = "", lang: str = "ru"):
     limit(request)
     data, _ = get_report(parse(first, last, compare, stores, cats))
-    de = lang == "de"
-    money = lambda c: f"{c / 100:.2f}".replace(".", ",")
-    head = ["Produkt", "Kategorie", "Stück", "Umsatz, €", "Vergleich, €"] if de else ["Товар", "Категория", "Продано, шт.", "Выручка, €", "Сравнение, €"]
-    k = "de" if de else "ru"
+    k = lang if lang in HEAD else "ru"
+    # Английский Excel ждёт точку в числах и запятую между столбцами
+    point, comma = (".", ",") if k == "en" else (",", ";")
+    money = lambda c: f"{c / 100:.2f}".replace(".", point)
+    head = HEAD[k]
     rows = [head] + [[p[k], CATEGORIES[p["cat"]][k], str(p["qty"]), money(p["revenue"]), money(p["prev"])] for p in data["products"]]
-    text = "\ufeff" + "\r\n".join(";".join(r) for r in rows)
+    text = "\ufeff" + "\r\n".join(comma.join(r) for r in rows)
     return Response(text, media_type="text/csv; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="bilanz-{data["from"]}-{data["to"]}.csv"'})

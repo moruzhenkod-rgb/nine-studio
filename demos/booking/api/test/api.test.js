@@ -118,6 +118,6 @@ describe('GraphQL и WebSocket', () => {
   it('пачка операций в одном запросе отклоняется', async () => {
     const many = Array.from({ length: 9 }, (_, i) => `a${i}: salon { now }`).join(' ');
     assert.match((await gql(`{ ${many} }`)).errors[0].message, /Too many/);
-    assert.ok((await gql('{ salon { services { id ru de minutes price } masters { id name skills dayOff lunch } dates now } }')).data);
+    assert.ok((await gql('{ salon { services { id ru de en minutes price } masters { id name skills dayOff lunch } dates now } }')).data);
   });
 });

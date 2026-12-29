@@ -1,4 +1,4 @@
-export type Lang = 'ru' | 'de';
+export type Lang = 'ru' | 'de' | 'en';
 const ru = {
   page: 'PULS — статус сервисов', demo: 'Демо-проект Nine Studio', lang: 'Язык',
   allUp: 'Всё работает', allDown: 'Сервисы недоступны', isDown: 'Не работает: {n}', isSlow: 'Отвечает медленно: {n}', wait: 'Идёт первая проверка', lost: 'Нет связи с монитором', lostNote: 'Переподключаемся. Данные ниже могли устареть.',
@@ -27,10 +27,26 @@ const de: typeof ru = {
   how: 'So funktioniert es', howText: ['Alle 30 Sekunden ruft der Monitor die Dienste über ihre normalen Adressen auf, wie ein Besucher.', 'Ein einzelner Fehler ist noch kein Ausfall: Erst der zweite in Folge bestätigt ihn. So löst ein kurzer Aussetzer keinen Alarm aus.', 'Der Monitor läuft auf demselben Server wie die Website. Fällt der ganze Server aus, bleibt im Verlauf eine Lücke.'],
   error: 'Das hat nicht geklappt. Bitte erneut versuchen.',
 };
-export const TEXT = { ru, de };
+const en: typeof ru = {
+  page: 'PULS — service status', demo: 'Demo project by Nine Studio', lang: 'Language',
+  allUp: 'Everything is working', allDown: 'Services unavailable', isDown: 'Not working: {n}', isSlow: 'Responding slowly: {n}', wait: 'First check in progress', lost: 'No connection to the monitor', lostNote: 'Reconnecting. The data below may be out of date.',
+  checked: 'Checked {a} ago, next check in {b}', soon: 'Checking right now', cert: 'The website certificate is valid for another {n}', since: 'Monitoring since {d}',
+  services: 'Services', range: 'Period', hour: 'Hour', day: 'Day', quarter: '90 days', uptime: 'successful checks', noData: 'no data',
+  what: { site: ['Nine Studio website', 'Home page'], korpus: ['KORPUS', 'Furniture configurator page'], pauza: ['PAUZA', 'Café server'], kante: ['KANTE', 'Booking server, GraphQL'], bilanz: ['BILANZ', 'Report server and MongoDB database'] },
+  st: { up: 'Working', slow: 'Slow', down: 'Down', unknown: 'Checking' }, now: 'now', ago: { hour: 'an hour ago', day: 'a day ago', quarter: '90 days ago' }, legend: 'Bar height: response time', ms: 'ms',
+  bin: '{t}: {ms}, checks: {n}', binFail: '{t}: {f} of {n} failed', binNone: '{t}: no checks',
+  lab: 'Cause an outage', labText: 'This practice service is yours alone. Switch it off and watch the monitor notice the outage. It is checked every two seconds.', mode: 'What to do with the service', modes: { ok: 'Keep it running', slow: 'Slow it down', off: 'Switch it off' }, labStrip: 'Checks of the practice service',
+  note: { start: 'Started monitoring the service', fail: 'First error: {e}. Waiting for one more check', open: 'Second error in a row. Outage confirmed', answer: 'The service responded. Waiting for one more check', close: 'Service restored. The outage lasted {s}', slow: 'Responses take over a second: {ms}' },
+  history: 'Outage history', none: 'There have been no outages since monitoring began.', going: 'ongoing', lasted: 'lasted {s}', err: { TIMEOUT: 'did not respond within 8 seconds', NETWORK: 'could not connect', CONTENT: 'gave an unexpected response' }, http: 'responded with error {n}',
+  how: 'How it works', howText: ['Every 30 seconds the monitor opens the services at their normal addresses, just like a visitor.', 'One error is not yet an outage: a second one in a row has to confirm it. That way a brief hiccup does not raise the alarm.', 'The monitor runs on the same server as the website. If the whole server goes down, there will be a gap in the history.'],
+  error: 'That did not work. Please try again.',
+};
+export const TEXT = { ru, de, en };
 export type T = typeof ru;
+/** Для дат и чисел: по-английски, но в европейском виде (28 Dec, 24 часа) */
+export const locale = (l: Lang) => (l === 'en' ? 'en-GB' : l);
 export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
-const unit = (n: number, u: 'second' | 'minute' | 'hour' | 'day', l: Lang, unitDisplay: 'short' | 'long' = 'short') => new Intl.NumberFormat(l, { style: 'unit', unit: u, unitDisplay }).format(n);
+const unit = (n: number, u: 'second' | 'minute' | 'hour' | 'day', l: Lang, unitDisplay: 'short' | 'long' = 'short') => new Intl.NumberFormat(locale(l), { style: 'unit', unit: u, unitDisplay }).format(n);
 export const span = (ms: number, l: Lang) => {
   const s = Math.max(0, Math.round(ms / 1000));
   if (s < 60) return unit(s, 'second', l);
@@ -38,8 +54,20 @@ export const span = (ms: number, l: Lang) => {
   return unit(Math.floor(s / 3600), 'hour', l) + (s % 3600 >= 60 ? ` ${unit(Math.floor(s % 3600 / 60), 'minute', l)}` : '');
 };
 export const days = (n: number, l: Lang) => unit(n, 'day', l, 'long');
-export const when = (at: number, l: Lang, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(l, o).format(at);
+export const when = (at: number, l: Lang, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(l), o).format(at);
 
 const STORE = 'ninetasks.lang';
-export function firstLang(): Lang { let s = null; try { s = localStorage.getItem(STORE); } catch { /* приватный режим */ } return (s ?? navigator.language.slice(0, 2)) === 'de' ? 'de' : 'ru'; }
+export const LANGS = ['ru', 'de', 'en'] as const;
+/** Язык, выбранный раньше; иначе первый подходящий язык браузера; иначе английский. Правило общее с сайтом (public/js/i18n.js) */
+export function firstLang(): Lang {
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(STORE); } catch { /* приватный режим */ }
+  for (const name of [saved, ...(navigator.languages ?? [navigator.language])]) {
+    const l = name?.slice(0, 2).toLowerCase() ?? '';
+    const known = LANGS.find((x) => x === l);
+    if (known) return known;
+    if (['uk', 'be', 'kk'].includes(l)) return 'ru';
+  }
+  return 'en';
+}
 export function saveLang(l: Lang) { try { localStorage.setItem(STORE, l); } catch { /* приватный режим */ } }

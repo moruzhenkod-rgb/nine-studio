@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import type { Report } from './api.ts';
-import { date, euro, percent, shift } from './i18n.ts';
+import { date, euro, locale, percent, shift } from './i18n.ts';
 import type { Lang, T } from './i18n.ts';
 
 const H = 320, TOP = 34, BOTTOM = 28, LEFT = 62, RIGHT = 10;
@@ -54,7 +54,7 @@ export default function Line({ r, t, lang, onZoom }: { r: Report; t: T; lang: La
       onPointerDown={(e) => { if (e.pointerType === 'mouse' && e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); setFrom(near(e)); } setAt(near(e)); }}
       onPointerMove={(e) => setAt(near(e))} onPointerUp={up} onPointerCancel={() => { setFrom(null); setAt(null); }} onPointerLeave={() => { if (from === null) setAt(null); }}>
       <svg width={w} height={H} aria-hidden="true">
-        {ys.map((v) => <g key={v}><line className={v ? 'grid' : 'base'} x1={LEFT} x2={w - RIGHT} y1={y(v)} y2={y(v)} /><text className="tick" x={LEFT - 10} y={y(v) + 4} textAnchor="end">{new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 }).format(v / 100)}</text></g>)}
+        {ys.map((v) => <g key={v}><line className={v ? 'grid' : 'base'} x1={LEFT} x2={w - RIGHT} y1={y(v)} y2={y(v)} /><text className="tick" x={LEFT - 10} y={y(v) + 4} textAnchor="end">{new Intl.NumberFormat(locale(lang), { notation: 'compact', maximumFractionDigits: 1 }).format(v / 100)}</text></g>)}
         <text className="tick" x={LEFT - 10} y={14} textAnchor="end">€</text>
         {r.series.map((s, i) => i % every === 0 && x(i) < w - 30 && <text key={s.day} className="tick" x={x(i)} y={H - 6} textAnchor="middle">{date(s.day, lang)}</text>)}
         {from !== null && at !== null && <rect className="sel" x={Math.min(x(from), x(at))} width={Math.abs(x(at) - x(from))} y={TOP} height={H - TOP - BOTTOM} />}

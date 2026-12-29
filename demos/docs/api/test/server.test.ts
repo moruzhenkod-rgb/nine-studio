@@ -21,6 +21,12 @@ test('вопрос, уточнение и вопрос без ответа', asy
   assert.ok(b.data.quotes.some((q: any) => /первый год/.test(say(q))));
   assert.equal((await call('ask', { lang: 'ru', q: 'Кто президент Франции?' })).data.state, 'none');
 });
+test('английская библиотека и уточнение', async () => {
+  const { data } = await call('library?lang=en');
+  const say = (q: any) => data.docs.find((d: any) => d.id === q.doc).sections[q.section].sentences[q.sentence];
+  assert.match(say((await call('ask', { lang: 'en', q: 'How many days of holiday per year?' })).data.quotes[0]), /28 working days/);
+  assert.ok((await call('ask', { lang: 'en', q: 'And in the first year?', prev: 'How many days of holiday per year?' })).data.quotes.some((q: any) => /first year/.test(say(q))));
+});
 test('свой документ: ответ, вопрос на другом языке, удаление', async () => {
   const add = await call('add', { title: 'Мастерская', text: 'Ключи\n\nПотерянный ключ стоит 25 евро.\n\nШум\n\nВ воскресенье шуметь нельзя.' });
   const { doc } = add.data;

@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import * as M from './model';
 import { FINISH_COLOR } from './textures';
-import { euro, lang, setLang, t } from './i18n';
+import { LANGS, euro, lang, setLang, t } from './i18n';
 import PlanView from './PlanView.vue';
 import type { FurnitureScene } from './scene';
 
@@ -160,7 +160,7 @@ const materialName = (m: M.Part['material']) => t(m === 'glass' ? 'm_glass' : m)
 function csv() {
   const lines = [[t('part'), t('qty'), 'A', 'B', 'T', t('material')], ...parts.value.map((p) => [partName(p.id), p.qty, p.a, p.b, p.t, materialName(p.material)])];
   // BOM и точка с запятой — чтобы Excel сразу открыл таблицу правильно
-  save(new Blob(['\uFEFF' + lines.map((l) => l.join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `${fileName.value}.csv`);
+  save(new Blob(['\uFEFF' + lines.map((l) => l.join(lang.value === 'en' ? ',' : ';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `${fileName.value}.csv`);
 }
 
 const DIMS = ['width', 'height', 'depth'] as const;
@@ -193,8 +193,8 @@ const KIND_ICON: Record<M.CellKind, string> = {
           <h1 class="text-xl font-extrabold tracking-[.02em] lg:text-[28px]">KORPUS</h1>
           <a href="/#projects" class="mt-0.5 inline-block py-1 text-[13px] underline decoration-1 underline-offset-4 hover:decoration-2">{{ t('demo') }} {{ t('home') }}</a>
         </div>
-        <div class="flex rounded-full bg-white/90 p-1 text-[13px] font-semibold text-ink shadow-sm" role="group" aria-label="Sprache / Язык">
-          <button v-for="l in (['ru', 'de'] as const)" :key="l" type="button" :aria-pressed="lang === l" class="min-h-9 rounded-full px-3 uppercase aria-pressed:bg-ink aria-pressed:text-white" @click="setLang(l)">{{ l }}</button>
+        <div class="flex rounded-full bg-white/90 p-1 text-[13px] font-semibold text-ink shadow-sm" role="group" aria-label="Sprache / Язык / Language">
+          <button v-for="l in LANGS" :key="l" type="button" :aria-pressed="lang === l" class="min-h-9 rounded-full px-3 uppercase aria-pressed:bg-ink aria-pressed:text-white" @click="setLang(l)">{{ l }}</button>
         </div>
       </header>
 

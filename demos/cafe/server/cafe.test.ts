@@ -3,7 +3,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { MENU, cleanLines, defaults, lineKey, total, unitPrice } from '../shared/menu.ts';
+import { LANGS, MENU, cleanLines, defaults, lineKey, total, unitPrice } from '../shared/menu.ts';
 import { AUTO, Orders } from './orders.ts';
 import { checkInitData, sign, verify } from './session.ts';
 import { createCafe } from './index.ts';
@@ -20,7 +20,7 @@ const latte = { item: 'latte', options: { size: 'l', milk: 'oat', syrup: 'vanill
 
 describe('меню и цена', () => {
   it('у каждой позиции есть оба языка и цена', () => {
-    for (const i of MENU) { expect(i.name.ru && i.name.de && i.note.ru && i.note.de).toBeTruthy(); expect(unitPrice(i, defaults(i))).toBeGreaterThan(0); }
+    for (const i of MENU) { expect(LANGS.every((l) => i.name[l] && i.note[l])).toBeTruthy(); expect(unitPrice(i, defaults(i))).toBeGreaterThan(0); }
     expect(new Set(MENU.map((i) => i.id)).size).toBe(MENU.length);
   });
   it('добавки складываются', () => expect(total(cleanLines([latte])!)).toBe(2 * (390 + 110 + 50 + 60 + 80)));

@@ -1292,15 +1292,139 @@ const I18N = {
     'adm.pw.err.mismatch': 'Die Passwörter stimmen nicht überein.',
     'adm.pw.err.wrong': 'Das aktuelle Passwort ist falsch.',
   },
+  // Только страницы для гостей: админка на русском и немецком
+  en: {
+    'meta.title': 'Nine Studio',
+    'nav.home': 'Home',
+    'nav.about': 'About me',
+    'nav.projects': 'Projects',
+    'nav.services': 'What I do',
+    'nav.reviews': 'Reviews',
+    'nav.menu': 'Open menu',
+    'lang.switch': 'Change language',
+    'hero.hello': 'Hi, this is',
+    'hero.role': 'Senior Full-Stack Developer',
+    'hero.text': 'I build apps and complete digital ecosystems, from the idea and architecture to launch and support. Web, mobile and desktop apps, bots and AI integration.',
+    'hero.chip.apps': 'Web · Mobile · Desktop',
+    'hero.chip.eco': 'Turnkey ecosystems',
+    'hero.chip.ai': 'AI integration',
+    'hero.projects': 'See projects',
+    'hero.review': 'Leave a review',
+    'hero.scroll': 'Scroll down',
+    'about.kicker': 'About me',
+    'about.title': 'Senior full-stack developer',
+    'about.p1': 'I run projects end to end: I plan the architecture, design the interface, write the frontend and backend, and set up databases, servers and deployment. One person is responsible for the result, so nothing gets lost between design, frontend and backend.',
+    'about.p2': 'I build connected systems rather than separate programs: website, customer account, mobile app, admin panel, Telegram bot and AI assistant work as one and exchange data in real time. This website is an example: the public pages, the admin panel and the bot all work together.',
+    'about.f1.title': 'From idea to production',
+    'about.f1.text': 'Analysis, architecture, design, development, launch and support, all from one person.',
+    'about.f2.title': 'Any platform',
+    'about.f2.text': 'Web, iOS and Android, Windows and macOS, Telegram, with a shared codebase where it pays off.',
+    'about.f3.title': 'AI inside the product',
+    'about.f3.text': 'Assistants, automation of routine work, document search and data analysis based on modern language models.',
+    'about.stack': 'Technologies',
+    'about.stack.data': 'Databases',
+    'about.stack.apps': 'Mobile & desktop',
+    'about.stack.ai': 'Artificial intelligence',
+    'about.stack.agents': 'LLM agents',
+    'projects.kicker': 'Portfolio',
+    'projects.title': 'Projects',
+    'projects.all': 'All',
+    'projects.filter': 'Filter by area',
+    'area.frontend': 'Frontend',
+    'area.backend': 'Backend',
+    'area.db': 'Databases',
+    'area.mobile': 'Mobile & desktop',
+    'area.ai': 'AI',
+    'area.devops': 'DevOps',
+    'projects.open': 'Open',
+    'projects.shots.one': 'screenshot',
+    'projects.shots.other': 'screenshots',
+    'projects.view': 'View screenshots',
+    'projects.empty': 'Projects are coming soon.',
+    'projects.error': 'The projects could not be loaded.',
+    'gallery.prev': 'Previous',
+    'gallery.next': 'Next',
+    'gallery.close': 'Close',
+    'services.kicker': 'Services',
+    'services.title': 'What I do',
+    'services.web.title': 'Web apps and SaaS',
+    'services.web.text': 'Websites, customer accounts, CRMs, marketplaces and SaaS products with roles, payments, analytics and an admin panel.',
+    'services.apps.title': 'Mobile and desktop apps',
+    'services.apps.text': 'Apps for iOS, Android, Windows and macOS: offline mode, sync, push notifications.',
+    'services.ai.title': 'AI integration',
+    'services.ai.text': 'Chat assistants based on GPT and Claude, search in company documents (RAG), AI agents, and processing of text, speech and images.',
+    'services.eco.title': 'Ecosystems and integrations',
+    'services.eco.text': 'I connect services into one system: website, app, CRM, payments, Telegram and external APIs exchange data automatically.',
+    'services.bots.title': 'Telegram bots and automation',
+    'services.bots.text': 'Bots and mini apps for requests, notifications, reminders and reports, so routine work runs by itself.',
+    'services.backend.title': 'Backend, security and DevOps',
+    'services.backend.text': 'Reliable APIs and databases, data protection, cloud deployment, monitoring and scaling under load.',
+    'process.title': 'How I work',
+    'process.s1.title': 'Understanding the task',
+    'process.s1.text': 'We discuss goals, users and budget. I write down the requirements and deadlines.',
+    'process.s2.title': 'Architecture and design',
+    'process.s2.text': 'I design the system structure and the interface, and we agree on a prototype.',
+    'process.s3.title': 'Development',
+    'process.s3.text': 'I work in short iterations and show you the results regularly.',
+    'process.s4.title': 'Launch and growth',
+    'process.s4.text': 'I deploy the product, set up monitoring and keep improving it.',
+    'reviews.kicker': 'Reviews',
+    'reviews.title': 'What people say',
+    'reviews.empty': 'No reviews yet. Be the first!',
+    'reviews.add': 'Leave a review',
+    'review.loginTitle': 'What is your name?',
+    'review.loginText': 'Your name is only needed for the review. No registration required.',
+    'review.name': 'Your name',
+    'review.continue': 'Continue',
+    'review.title': 'Your review',
+    'review.as': 'You are writing as',
+    'review.notYou': 'Change name',
+    'review.rating': 'Rating',
+    'review.text': 'Review text',
+    'review.textPh': 'Share your impressions…',
+    'review.send': 'Send',
+    'review.thanksTitle': 'Thank you!',
+    'review.thanks': 'Your review will appear on the website once it has been checked.',
+    'review.close': 'Close',
+    'review.star': 'stars',
+    'review.note': 'Once checked, your name and review are visible to everyone. The site owner receives them via Telegram.',
+    'review.noteLink': 'More about your data',
+    'review.err.name': 'Name: 2 to 40 characters.',
+    'review.err.rating': 'Please choose a rating.',
+    'review.err.text': 'Review: 5 to 1000 characters.',
+    'review.err.soon': 'You left a review only recently. Please try again later.',
+    'review.err.generic': 'Something went wrong. Please try again.',
+    'footer.rights': 'All rights reserved.',
+    'footer.privacy': 'Privacy',
+    'legal.home': 'Home',
+    'legal.impressum.title': 'Impressum — Nine Studio',
+    'legal.datenschutz.title': 'Privacy — Nine Studio',
+    'nf.title': 'Page not found',
+    'nf.text': 'This page does not exist. Go back to the home page.',
+    'nf.back': 'Home',
+  },
 };
 
-const LANGS = ['ru', 'de'];
+const LANGS = ['ru', 'de', 'en'];
+const LOCALES = { ru: 'ru-RU', de: 'de-DE', en: 'en-GB' };
+// Чей браузер на этих языках, тому понятнее русский, чем английский
+const NEAR_RU = ['uk', 'be', 'kk'];
 const LANG_KEY = 'ninetasks.lang';
 
 function detectLang() {
-  const saved = localStorage.getItem(LANG_KEY);
-  if (LANGS.includes(saved)) return saved;
-  return (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'ru';
+  // На странице могут быть не все языки: в админке нет английского
+  const buttons = [...document.querySelectorAll('button[data-lang]')].map((b) => b.dataset.lang);
+  const known = LANGS.filter((l) => !buttons.length || buttons.includes(l));
+  let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch { /* приватный режим */ }
+  if (known.includes(saved)) return saved;
+  // Первый подходящий язык браузера, иначе английский. То же правило в каждом демо
+  for (const name of navigator.languages || [navigator.language || '']) {
+    const l = name.slice(0, 2).toLowerCase();
+    if (known.includes(l)) return l;
+    if (NEAR_RU.includes(l)) return 'ru';
+  }
+  return known.includes('en') ? 'en' : 'ru';
 }
 
 function t(key, lang = document.documentElement.lang) {
@@ -1309,7 +1433,7 @@ function t(key, lang = document.documentElement.lang) {
 
 // remember: запоминаем только язык, который человек выбрал сам
 function applyLang(lang, remember = false) {
-  if (remember) localStorage.setItem(LANG_KEY, lang);
+  if (remember) { try { localStorage.setItem(LANG_KEY, lang); } catch { /* приватный режим */ } }
   document.documentElement.lang = lang;
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {

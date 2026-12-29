@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import * as api from './api.ts';
-import { clock, fmt, weekday } from './i18n.ts';
+import { clock, fmt, price, weekday } from './i18n.ts';
 import { Face } from './Face.tsx';
 import type { Common } from './App.tsx';
 
@@ -131,7 +131,7 @@ export function Board({ t, lang, salon, date, setDate, version, online, wide, fa
         return (
           <div className="detail" role="group" aria-label={shown.guest}>
             <Face id={shown.masterId} />
-            <div><b>{shown.guest}</b><span>{clock(shown.start)}–{clock(shown.start + shown.minutes)}, {s[lang]}, {s.price} €</span>{wide && <small>{t.keys}</small>}</div>
+            <div><b>{shown.guest}</b><span>{clock(shown.start)}–{clock(shown.start + shown.minutes)}, {s[lang]}, {price(s.price, lang)}</span>{wide && <small>{t.keys}</small>}</div>
             <button type="button" className="plain" onClick={() => remove(shown)}>{t.cancel}</button>
             <button type="button" className="x" aria-label={t.close} onClick={() => setOpen(null)}><Icon d="M6 6l12 12M18 6L6 18" /></button>
           </div>

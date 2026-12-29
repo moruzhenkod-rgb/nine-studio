@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as api from './api.ts';
-import { TEXT, clock, fill, firstLang, saveLang, type Lang } from './i18n.ts';
+import { LANGS, TEXT, clock, fill, firstLang, saveLang, type Lang } from './i18n.ts';
 import { Guest } from './Guest.tsx';
 import { Board } from './Board.tsx';
 
@@ -26,7 +26,7 @@ export default function App() {
     api.getSalon().then((s) => { setSalon(s); setDate((d) => (s.dates.includes(d) ? d : s.now > 18 * 60 ? s.dates[1] : s.dates[0])); }).catch(() => setFailed(true));
   }, []);
   useEffect(load, [load]);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { document.documentElement.lang = lang; document.title = t.page; }, [lang, t]);
   useEffect(() => { const f = () => setWide(wideQuery.matches); wideQuery.addEventListener('change', f); return () => wideQuery.removeEventListener('change', f); }, []);
   useEffect(() => api.live((c) => {
     setLast(c);
@@ -45,7 +45,7 @@ export default function App() {
       <header className="top">
         <div><h1>KANTE</h1><a href="/#projects">{t.demo}</a></div>
         {!wide && !api.linked && <div className="switch" role="group">{(['guest', 'admin'] as const).map((k) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{t[k]}</button>)}</div>}
-        <div className="langs" role="group" aria-label={t.lang}>{(['ru', 'de'] as Lang[]).map((l) => <button key={l} type="button" aria-pressed={l === lang} onClick={() => { setLang(l); saveLang(l); }}>{l.toUpperCase()}</button>)}</div>
+        <div className="langs" role="group" aria-label={t.lang}>{LANGS.map((l) => <button key={l} type="button" aria-pressed={l === lang} onClick={() => { setLang(l); saveLang(l); }}>{l.toUpperCase()}</button>)}</div>
       </header>
       {/* Обе половины остаются собранными, чтобы при переключении ничего не терялось */}
       <div className="guest-side" hidden={!wide && tab !== 'guest'}><Guest {...common} /></div>

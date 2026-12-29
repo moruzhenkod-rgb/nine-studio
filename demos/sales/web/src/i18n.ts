@@ -1,4 +1,4 @@
-export type Lang = 'ru' | 'de';
+export type Lang = 'ru' | 'de' | 'en';
 const ru = {
   demo: 'Демо-проект Nine Studio', lang: 'Язык', page: 'BILANZ — аналитика продаж', filters: 'Фильтры',
   period: 'Период', p7: '7 дней', p30: '30 дней', p90: '90 дней', p365: 'Год', from: 'С', to: 'По',
@@ -27,20 +27,48 @@ const de: typeof ru = {
   calc: 'Berechnet in {ms} ms, {n} Bestellungen in der Datenbank', cached: 'Aus dem Cache in {ms} ms, {n} Bestellungen in der Datenbank', note: 'Dies ist eine Demo: Die Filialen und alle Verkäufe sind erfunden.',
   warming: 'Daten werden vorbereitet, das dauert weniger als eine Minute…', fail: 'Der Bericht konnte nicht geladen werden.', slow: 'Zu viele Anfragen. Bitte eine Minute warten.', retry: 'Erneut versuchen', loading: 'Bericht wird geladen…',
 };
-export const TEXT = { ru, de };
+const en: typeof ru = {
+  demo: 'Demo project by Nine Studio', lang: 'Language', page: 'BILANZ — sales analytics', filters: 'Filters',
+  period: 'Period', p7: '7 days', p30: '30 days', p90: '90 days', p365: 'Year', from: 'From', to: 'To',
+  compare: 'Compare', year: 'with last year', prev: 'with previous period', reset: 'Reset', remove: 'Remove filter: {n}', csv: 'Download table',
+  revenue: 'Revenue', more: '{p} more than {w}', less: '{p} less than {w}', same: 'almost the same as {w}', none: 'nothing to compare with', wYear: 'a year ago', wPrev: 'in the previous period',
+  up: 'Biggest gain: {n}, {v}.', down: 'Biggest drop: {n}, {v}.',
+  orders: 'Orders', avg: 'Average order', margin: 'Margin', pp: 'pp', fresh: 'new',
+  days: 'Revenue by day', smooth: '7-day average', drag: 'Select an area with the mouse to zoom in', chartKeys: 'Revenue chart. Left and right arrows switch between days.', table: 'Show as table', chart: 'Show as chart', day: 'Day', now: 'Now', was: 'Comparison',
+  cats: 'Categories', stores: 'Stores', pick: 'Click a row to filter the report', mark: 'Grey line: comparison period',
+  heat: 'When people buy', heatSub: 'Average orders per two hours', less1: 'less', more1: 'more', perSlot: '{n} orders on average',
+  products: 'Products', product: 'Product', qty: 'Sold', delta: 'Change', all: 'Show all {n}', few: 'Show less', empty: 'There are no sales in this period. Choose other days or remove filters.',
+  calc: 'Calculated in {ms} ms, {n} orders in the database', cached: 'From cache in {ms} ms, {n} orders in the database', note: 'This is a demo: the stores and all sales are invented.',
+  warming: 'Preparing the data, this takes less than a minute…', fail: 'The report could not be loaded.', slow: 'Too many requests. Please wait a minute.', retry: 'Try again', loading: 'Loading report…',
+};
+export const TEXT = { ru, de, en };
 export type T = typeof ru;
+/** Для дат и чисел: по-английски, но в европейском виде (28 Dec, 24 часа) */
+export const locale = (l: Lang) => (l === 'en' ? 'en-GB' : l);
 export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 const noon = (d: string) => new Date(`${d}T12:00:00Z`);
 export const shift = (d: string, n: number) => new Date(noon(d).getTime() + n * 864e5).toISOString().slice(0, 10);
 export const between = (a: string, b: string) => Math.round((noon(b).getTime() - noon(a).getTime()) / 864e5) + 1;
-export const date = (d: string, l: Lang, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) => new Intl.DateTimeFormat(l, { ...o, timeZone: 'UTC' }).format(noon(d));
-export const range = (a: string, b: string, l: Lang) => new Intl.DateTimeFormat(l, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).formatRange(noon(a), noon(b));
-export const num = (n: number, l: Lang, digits = 0) => new Intl.NumberFormat(l, { maximumFractionDigits: digits }).format(n);
+export const date = (d: string, l: Lang, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) => new Intl.DateTimeFormat(locale(l), { ...o, timeZone: 'UTC' }).format(noon(d));
+export const range = (a: string, b: string, l: Lang) => new Intl.DateTimeFormat(locale(l), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).formatRange(noon(a), noon(b));
+export const num = (n: number, l: Lang, digits = 0) => new Intl.NumberFormat(locale(l), { maximumFractionDigits: digits }).format(n);
 /** Суммы приходят в центах */
-export const euro = (c: number, l: Lang, sign = false) => new Intl.NumberFormat(l, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, signDisplay: sign ? 'exceptZero' : 'auto' }).format(c / 100);
-export const percent = (x: number, l: Lang, sign = true) => new Intl.NumberFormat(l, { style: 'percent', maximumFractionDigits: 0, signDisplay: sign ? 'exceptZero' : 'never' }).format(x);
+export const euro = (c: number, l: Lang, sign = false) => new Intl.NumberFormat(locale(l), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, signDisplay: sign ? 'exceptZero' : 'auto' }).format(c / 100);
+export const percent = (x: number, l: Lang, sign = true) => new Intl.NumberFormat(locale(l), { style: 'percent', maximumFractionDigits: 0, signDisplay: sign ? 'exceptZero' : 'never' }).format(x);
 
 const STORE = 'ninetasks.lang';
-export function firstLang(): Lang { let s = null; try { s = localStorage.getItem(STORE); } catch { /* приватный режим */ } return (s ?? navigator.language.slice(0, 2)) === 'de' ? 'de' : 'ru'; }
+export const LANGS = ['ru', 'de', 'en'] as const;
+/** Язык, выбранный раньше; иначе первый подходящий язык браузера; иначе английский. Правило общее с сайтом (public/js/i18n.js) */
+export function firstLang(): Lang {
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(STORE); } catch { /* приватный режим */ }
+  for (const name of [saved, ...(navigator.languages ?? [navigator.language])]) {
+    const l = name?.slice(0, 2).toLowerCase() ?? '';
+    const known = LANGS.find((x) => x === l);
+    if (known) return known;
+    if (['uk', 'be', 'kk'].includes(l)) return 'ru';
+  }
+  return 'en';
+}
 export function saveLang(l: Lang) { try { localStorage.setItem(STORE, l); } catch { /* приватный режим */ } }

@@ -89,7 +89,7 @@ def build(orders, q: Query) -> dict:
         d = r["_id"]["d"] - 1
         heat[d][int(r["_id"]["h"])] = round(r["orders"] / weekdays[d], 2)
     products = [
-        {"sku": s, "cat": p[0], "ru": p[1], "de": p[2], "qty": now["products"].get(s, {}).get("qty", 0),
+        {"sku": s, "cat": p[0], "ru": p[1], "de": p[2], "en": p[6], "qty": now["products"].get(s, {}).get("qty", 0),
          "revenue": now["products"].get(s, {}).get("revenue", 0), "prev": was["products"].get(s, {}).get("revenue", 0)}
         for s, p in PRODUCTS.items() if not q.cats or p[0] in q.cats
     ]

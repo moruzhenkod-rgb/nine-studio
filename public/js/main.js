@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!projects.length) return box.replaceChildren(el('p', { class: 'projects__empty', text: t('projects.empty') }));
 
     box.replaceChildren(...projects.filter((p) => !area || (p.areas || []).includes(area)).map((p) => {
-      const desc = (p.description && (p.description[lang()] || p.description.ru || p.description.de)) || '';
+      const desc = (p.description && (p.description[lang()] || (lang() === 'en' && p.description.de) || p.description.ru || p.description.de)) || '';
       const badge = el('span', { class: 'project__badge', text: initials(p.title), 'aria-hidden': 'true' });
       badge.style.background = colorFor(p.title);
       const link = p.url
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderReviews() {
     const box = $('#reviewList');
     if (!reviews.length) return box.replaceChildren(el('p', { class: 'reviews__empty', text: t('reviews.empty') }));
-    const locale = lang() === 'de' ? 'de-DE' : 'ru-RU';
+    const locale = LOCALES[lang()];
     box.replaceChildren(...reviews.map((r) => {
       const stars = el('div', { class: 'review__stars', role: 'img', 'aria-label': `${r.rating} / 5 ${t('review.star')}` });
       for (let i = 1; i <= 5; i++) {

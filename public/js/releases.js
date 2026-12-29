@@ -20,17 +20,31 @@
       push: 'Code gesendet', tests: 'Tests', release: 'Freigabe', server: 'Installation', live: 'Online',
       nowlive: 'Online', nowtest: 'Wird gerade geprüft', nowwait: 'Wartet auf den Server', nowfail: 'Nicht online gegangen',
       ok: 'Online gegangen', testing: 'Tests laufen', waiting: 'Wartet auf Server', tests_failed: 'Tests fehlgeschlagen', rolled_back: 'Zurückgenommen', build_failed: 'Vom Server abgelehnt', broken: 'Störung', replaced: 'Durch nächste ersetzt',
-      cVer: 'Version', cWhat: 'Änderung', cTests: 'Tests', cDeploy: 'Installation', cRes: 'Ergebnis', total: 'vom Senden bis online {t}', s: 's', m: 'min', current: 'jetzt online', commit: 'Änderung {v} auf GitHub öffnen',
+      cVer: 'Version', cWhat: 'Änderung (auf Russisch)', cTests: 'Tests', cDeploy: 'Installation', cRes: 'Ergebnis', total: 'vom Senden bis online {t}', s: 's', m: 'min', current: 'jetzt online', commit: 'Änderung {v} auf GitHub öffnen',
       how1: 'Zuerst die Tests', how1t: 'Website und sechs Demos werden gleichzeitig auf GitHub geprüft. Schlägt ein Test fehl, geht die Version nicht weiter.',
       how2: 'Der Server holt selbst', how2t: 'Einmal pro Minute fragt der Server nach einer geprüften Version. Auf GitHub liegt kein Serverschlüssel, der gestohlen werden könnte.',
       how3: 'Zurück ohne Eingriff', how3t: 'Zuerst startet der Server die neue Version getrennt, ohne Besucher. Nach dem Wechsel ruft er die Seiten auf und kehrt zur letzten Version zurück, wenn sie nicht antworten.',
       code1: 'Code der Tests', code2: 'Code der Installation',
     },
+    en: {
+      back: 'Back to projects', title: 'From a change to the live site with no manual work', demo: 'Demo project by Nine Studio. The data is real: these are the releases of the website you are visiting right now.',
+      lead: 'Every new version of this website is tested, installs itself on the server and is rolled back automatically if something breaks.',
+      list: 'Latest releases', empty: 'No releases yet.', off: 'GitHub is not responding right now. This is what the server knows.', err: 'The releases could not be loaded. Trying again in a minute.',
+      push: 'Code pushed', tests: 'Tests', release: 'Approval', server: 'Installation', live: 'Live',
+      nowlive: 'Live now', nowtest: 'Being tested', nowwait: 'Waiting for the server', nowfail: 'Did not go live',
+      ok: 'Released', testing: 'Tests running', waiting: 'Waiting for server', tests_failed: 'Tests failed', rolled_back: 'Rolled back', build_failed: 'Rejected by server', broken: 'Failure', replaced: 'Replaced by the next one',
+      cVer: 'Version', cWhat: 'What changed (in Russian)', cTests: 'Tests', cDeploy: 'Installation', cRes: 'Result', total: 'from push to live {t}', s: 's', m: 'min', current: 'live now', commit: 'Open change {v} on GitHub',
+      how1: 'Tests come first', how1t: 'The website and six demos are tested at the same time on GitHub. If a single test fails, the version goes no further.',
+      how2: 'The server fetches it', how2t: 'Once a minute the server asks whether there is a tested version. GitHub holds no server keys, so there is nothing to steal.',
+      how3: 'Rollback without a human', how3t: 'The server first starts the new version separately, without visitors. After the switch it opens the pages of the site and goes back to the previous version if they do not respond.',
+      code1: 'Test code', code2: 'Installation code',
+    },
   };
   const KEY = 'ninetasks.lang';
-  let lang = 'ru';
-  try { lang = localStorage.getItem(KEY) || (navigator.language.startsWith('de') ? 'de' : 'ru'); } catch { /* приватный режим */ }
-  if (!T[lang]) lang = 'ru';
+  let lang = null;
+  try { lang = localStorage.getItem(KEY); } catch { /* приватный режим */ }
+  // Правило то же, что на главной (public/js/i18n.js)
+  if (!T[lang]) lang = (navigator.languages || [navigator.language]).map((x) => x.slice(0, 2).toLowerCase()).map((x) => (['uk', 'be', 'kk'].includes(x) ? 'ru' : x)).find((x) => T[x]) || 'en';
   let data = null;
   let failed = false;
 
@@ -38,7 +52,7 @@
   const t = (k) => T[lang][k] ?? k;
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k !== null)); return n; };
   const span = (s) => (s === null ? '–' : s < 60 ? `${s} ${t('s')}` : `${Math.floor(s / 60)} ${t('m')}${s % 60 ? ` ${s % 60} ${t('s')}` : ''}`);
-  const when = (iso) => new Date(iso).toLocaleString(lang, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const when = (iso) => new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const BAD = ['tests_failed', 'rolled_back', 'build_failed', 'broken'];
 
   function station(name, state, note, kids) {

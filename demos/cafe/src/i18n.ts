@@ -1,9 +1,9 @@
-import type { Category, Lang, Status } from '../shared/menu.ts';
+import { LANGS, type Category, type Lang, type Status } from '../shared/menu.ts';
 import { tgUser } from './tg.ts';
 
 export const TEXT = {
   ru: {
-    demo: 'Демо-проект Nine Studio', cats: { coffee: 'Кофе', other: 'Не кофе', food: 'К кофе' } as Record<Category, string>,
+    page: 'PAUZA — кафе в Telegram', demo: 'Демо-проект Nine Studio', cats: { coffee: 'Кофе', other: 'Не кофе', food: 'К кофе' } as Record<Category, string>,
     from: 'от', add: 'Добавить', size: 'Объём', milk: 'Молоко', syrup: 'Сироп', shot: 'Ещё один эспрессо', warm: 'Подогреть', ml: 'мл',
     cow: 'Обычное', oat: 'Овсяное', coconut: 'Кокосовое', none: 'Без', vanilla: 'Ваниль', caramel: 'Карамель', hazelnut: 'Фундук',
     cart: 'Корзина', yourOrder: 'Ваш заказ', empty: 'Корзина пуста. Выберите что-нибудь из меню.', toMenu: 'К меню', here: 'В кафе', togo: 'С собой', total: 'Итого',
@@ -18,7 +18,7 @@ export const TEXT = {
     layer: { espresso: 'эспрессо', milk: 'молоко', foam: 'пенка', mix: 'кофе с молоком', cream: 'сливки', syrup: 'сироп', ice: 'лёд', tonic: 'тоник', matcha: 'матча', cocoa: 'шоколад', berry: 'облепиха' },
   },
   de: {
-    demo: 'Demo-Projekt von Nine Studio', cats: { coffee: 'Kaffee', other: 'Ohne Kaffee', food: 'Zum Kaffee' } as Record<Category, string>,
+    page: 'PAUZA — Café in Telegram', demo: 'Demo-Projekt von Nine Studio', cats: { coffee: 'Kaffee', other: 'Ohne Kaffee', food: 'Zum Kaffee' } as Record<Category, string>,
     from: 'ab', add: 'Hinzufügen', size: 'Größe', milk: 'Milch', syrup: 'Sirup', shot: 'Extra Espresso', warm: 'Aufwärmen', ml: 'ml',
     cow: 'Kuhmilch', oat: 'Hafer', coconut: 'Kokos', none: 'Ohne', vanilla: 'Vanille', caramel: 'Karamell', hazelnut: 'Haselnuss',
     cart: 'Warenkorb', yourOrder: 'Ihre Bestellung', empty: 'Der Warenkorb ist leer. Wählen Sie etwas aus der Karte.', toMenu: 'Zur Karte', here: 'Hier', togo: 'Zum Mitnehmen', total: 'Summe',
@@ -32,13 +32,35 @@ export const TEXT = {
     qr: 'In Telegram öffnen', qrNote: 'Mit der Handykamera scannen oder auf den Code klicken.', openTg: 'In Telegram öffnen',
     layer: { espresso: 'Espresso', milk: 'Milch', foam: 'Schaum', mix: 'Milchkaffee', cream: 'Sahne', syrup: 'Sirup', ice: 'Eis', tonic: 'Tonic', matcha: 'Matcha', cocoa: 'Schokolade', berry: 'Sanddorn' },
   },
+  en: {
+    page: 'PAUZA — a café in Telegram', demo: 'Demo project by Nine Studio', cats: { coffee: 'Coffee', other: 'Not coffee', food: 'With coffee' } as Record<Category, string>,
+    from: 'from', add: 'Add', size: 'Size', milk: 'Milk', syrup: 'Syrup', shot: 'Extra espresso shot', warm: 'Warm it up', ml: 'ml',
+    cow: 'Dairy', oat: 'Oat', coconut: 'Coconut', none: 'None', vanilla: 'Vanilla', caramel: 'Caramel', hazelnut: 'Hazelnut',
+    cart: 'Basket', yourOrder: 'Your order', empty: 'Your basket is empty. Choose something from the menu.', toMenu: 'To the menu', here: 'Eat in', togo: 'Takeaway', total: 'Total',
+    order: 'Order', sending: 'Sending…', noPay: 'This is a demo: you pay nothing and nothing will be prepared.', close: 'Close', back: 'Back', less: 'Less', more: 'More', lang: 'Language',
+    err: 'The order could not be sent. Check your connection and try again.', errMany: 'Too many orders in a row. Please try again later.',
+    st: { new: 'Order received', making: 'Being prepared', ready: 'Ready to collect', done: 'Enjoy your break' } as Record<Status, string>,
+    stNote: { new: 'The barista is about to see it on the screen.', making: 'Just a moment longer.', ready: 'Give your number at the counter.', done: 'Order handed over.' } as Record<Status, string>,
+    stNoteTg: 'We will message you in the chat when your order is ready.', number: 'Order number', repeat: 'Order again', took: 'I have collected it',
+    kitchen: 'Barista screen', kitchenNote: 'Put together an order on the phone. It appears here, and you get to be the barista: change the status and watch what the guest sees.',
+    go: { new: 'Start preparing', making: 'Ready', ready: 'Hand over' } as Record<string, string>, col: { new: 'New', making: 'In progress', ready: 'Ready' } as Record<string, string>, nothing: 'Empty',
+    qr: 'Open in Telegram', qrNote: 'Scan with your phone camera or click the code.', openTg: 'Open in Telegram',
+    layer: { espresso: 'espresso', milk: 'milk', foam: 'foam', mix: 'milky coffee', cream: 'cream', syrup: 'syrup', ice: 'ice', tonic: 'tonic', matcha: 'matcha', cocoa: 'chocolate', berry: 'sea buckthorn' },
+  },
 };
 export type T = typeof TEXT.ru;
 
 const STORE = 'ninetasks.lang'; // общий ключ с сайтом Nine Studio
+/** Язык, выбранный раньше; иначе первый подходящий язык браузера; иначе английский. Правило общее с сайтом (public/js/i18n.js) */
 export function firstLang(): Lang {
   let saved: string | null = null;
   try { saved = localStorage.getItem(STORE); } catch { /* приватный режим */ }
-  return (saved ?? tgUser.language_code ?? navigator.language.slice(0, 2)) === 'de' ? 'de' : 'ru';
+  for (const name of [saved, tgUser.language_code, ...(navigator.languages ?? [navigator.language])]) {
+    const l = name?.slice(0, 2).toLowerCase() ?? '';
+    const known = LANGS.find((x) => x === l);
+    if (known) return known;
+    if (['uk', 'be', 'kk'].includes(l)) return 'ru';
+  }
+  return 'en';
 }
 export function saveLang(l: Lang) { try { localStorage.setItem(STORE, l); } catch { /* приватный режим */ } }

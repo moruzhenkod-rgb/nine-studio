@@ -10,7 +10,13 @@ const T = {
     hello: '☕ Hallo! Das ist PAUZA, ein Demo-Café aus dem Portfolio von Nine Studio.\n\nStellen Sie in der App eine Bestellung zusammen, ich melde mich, sobald sie „fertig“ ist. Alles nur zum Ausprobieren: Sie bezahlen nichts.',
     open: 'Karte öffnen', menu: 'Karte', taken: 'Bestellung {n} angenommen', ready: '🔔 Bestellung {n} ist fertig! Schöne Pause.\n\n(Nur eine Demo, den Kaffee gibt es leider nicht 🙂)', sum: 'Summe', status: 'Bestellung ansehen',
   },
+  en: {
+    hello: '☕ Hi! This is PAUZA, a demo café from the Nine Studio portfolio.\n\nPut together an order in the app and I will message you when it is “ready”. It is all pretend: you pay nothing.',
+    open: 'Open the menu', menu: 'Menu', taken: 'Order {n} received', ready: '🔔 Order {n} is ready! Enjoy your break.\n\n(It is only a demo, so you will have to make the coffee yourself 🙂)', sum: 'Total', status: 'View order',
+  },
 };
+/** Язык Telegram: русский для русского и соседних языков, немецкий, остальным английский */
+export const botLang = (code = ''): Lang => (code.startsWith('de') ? 'de' : /^(ru|uk|be|kk)/.test(code) ? 'ru' : 'en');
 const pause = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms).unref(); });
 
 export class Bot {
@@ -54,7 +60,7 @@ export class Bot {
         for (const u of updates) {
           offset = u.update_id + 1;
           if (u.message?.chat?.type !== 'private') continue;
-          const t = T[u.message.from?.language_code === 'de' ? 'de' : 'ru'];
+          const t = T[botLang(u.message.from?.language_code)];
           await this.call('sendMessage', { chat_id: u.message.chat.id, text: t.hello, reply_markup: this.button(t.open) }).catch(() => {});
         }
       } catch (e: any) {

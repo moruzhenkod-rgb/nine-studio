@@ -899,6 +899,7 @@
     projectForm.title.value = p ? p.title : '';
     projectForm.descRu.value = p ? p.description.ru : '';
     projectForm.descDe.value = p ? p.description.de : '';
+    projectForm.descEn.value = p ? p.description.en || '' : '';
     projectForm.tags.value = p ? p.tags.join(', ') : '';
     $$('[name="areas"]', projectForm).forEach((c) => { c.checked = Boolean(p && (p.areas || []).includes(c.value)); });
     projectForm.year.value = p && p.year ? p.year : '';
@@ -925,7 +926,7 @@
     }
     const body = {
       title,
-      description: { ru: projectForm.descRu.value, de: projectForm.descDe.value },
+      description: { ru: projectForm.descRu.value, de: projectForm.descDe.value, en: projectForm.descEn.value },
       tags: projectForm.tags.value.split(',').map((x) => x.trim()).filter(Boolean),
       areas: $$('[name="areas"]:checked', projectForm).map((c) => c.value),
       year: projectForm.year.value || null,

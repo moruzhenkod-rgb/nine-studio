@@ -89,7 +89,7 @@ app.get('/api/releases', async (req, res) => {
 
 const AREAS = ['frontend', 'backend', 'db', 'mobile', 'ai', 'devops'];
 // Что можно нажать на главной (data-click в index.html и main.js). После двоеточия — id проекта или блока
-const CLICKS = new Set(['logo', 'menu', 'lang:ru', 'lang:de', 'hero:projects', 'hero:review', 'hero:scroll', 'reviews:review', 'form:name', 'form:send', 'legal:impressum', 'legal:datenschutz',
+const CLICKS = new Set(['logo', 'menu', 'lang:ru', 'lang:de', 'lang:en', 'hero:projects', 'hero:review', 'hero:scroll', 'reviews:review', 'form:name', 'form:send', 'legal:impressum', 'legal:datenschutz',
   ...['top', 'about', 'projects', 'services', 'reviews'].map((x) => `nav:${x}`), ...['all', ...AREAS].map((x) => `filter:${x}`), ...BLOCKS.map((x) => `miss:${x}`)]);
 
 app.post('/api/visit', (req, res) => {
@@ -573,7 +573,7 @@ function cleanProject(body, existing = {}) {
   }
   if ('description' in body) {
     const d = body.description || {};
-    p.description = { ru: str(d.ru, 600), de: str(d.de, 600) };
+    p.description = { ru: str(d.ru, 600), de: str(d.de, 600), en: str(d.en, 600) };
   }
   if ('tags' in body) {
     if (!Array.isArray(body.tags)) return { error: 'invalid_tags' };
@@ -606,7 +606,7 @@ app.post('/api/admin/projects', (req, res) => {
   if (error) return res.status(400).json({ error });
   const state = db.load();
   const created = {
-    id: db.newId(), description: { ru: '', de: '' }, tags: [], areas: [], images: [], year: null, url: '', visible: true,
+    id: db.newId(), description: { ru: '', de: '', en: '' }, tags: [], areas: [], images: [], year: null, url: '', visible: true,
     order: state.projects.reduce((m, p) => Math.max(m, p.order), -1) + 1,
     ...project, createdAt: new Date().toISOString(),
   };

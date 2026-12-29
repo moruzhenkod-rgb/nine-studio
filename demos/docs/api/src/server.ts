@@ -12,8 +12,9 @@ const MAX_TEXT = 40_000;
 const LIBRARY = ['leave', 'coffee', 'bikes'];
 
 const models = await loadModels();
-const library = {} as Record<'ru' | 'de', Index>;
-for (const lang of ['ru', 'de'] as const) library[lang] = await build(models, LIBRARY.map((id) => fromMarkdown(id, readFileSync(new URL(`../library/${lang}/${id}.md`, import.meta.url), 'utf8'))));
+const LANGS = ['ru', 'de', 'en'] as const;
+const library = {} as Record<(typeof LANGS)[number], Index>;
+for (const lang of LANGS) library[lang] = await build(models, LIBRARY.map((id) => fromMarkdown(id, readFileSync(new URL(`../library/${lang}/${id}.md`, import.meta.url), 'utf8'))));
 
 class Refuse extends Error {
   status: number;
@@ -57,10 +58,10 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
   throw new Refuse(400, 'JSON');
 }
 const text = (v: unknown, max: number) => { const s = typeof v === 'string' ? v.trim() : ''; if (!s) throw new Refuse(400, 'EMPTY'); if (s.length > max) throw new Refuse(413, 'LONG'); return s; };
-const langOf = (v: unknown) => (v === 'de' ? 'de' : 'ru');
+const langOf = (v: unknown) => LANGS.find((l) => l === v) ?? 'ru';
 
 /** «А на второй год?» понятно только вместе с прошлым вопросом */
-export const withPrevious = (q: string, prev: unknown) => (typeof prev === 'string' && prev && (/^(а|и|und|aber)\s/i.test(q) || q.split(/\s+/).length <= 2) ? `${prev.slice(0, 300)} ${q}` : q);
+export const withPrevious = (q: string, prev: unknown) => (typeof prev === 'string' && prev && (/^(а|и|und|aber|and|but|what about|how about)\s/i.test(q) || q.split(/\s+/).length <= 2) ? `${prev.slice(0, 300)} ${q}` : q);
 
 const routes: Record<string, (req: IncomingMessage, url: URL) => Promise<unknown>> = {
   'GET /api/docs/health': async () => ({ ok: true, awake: models.awake(), own: own.size }),

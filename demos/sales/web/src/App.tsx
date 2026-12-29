@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fromUrl, loadMeta, loadReport, preset, query, Refused, toUrl } from './api.ts';
 import type { Filter, Meta, Report } from './api.ts';
-import { between, date, euro, fill, firstLang, num, percent, range, saveLang, TEXT } from './i18n.ts';
+import { between, date, euro, fill, firstLang, LANGS, locale, num, percent, range, saveLang, TEXT } from './i18n.ts';
 import type { Lang, T } from './i18n.ts';
 import Line from './Line.tsx';
 import { Arrow, Bars, Delta, Heat, Products } from './Parts.tsx';
@@ -29,7 +29,7 @@ export default function App() {
   const [asTable, setAsTable] = useState(false);
   const t = TEXT[lang];
 
-  useEffect(() => { document.documentElement.lang = lang; document.title = t.page; saveLang(lang); }, [lang, t]);
+  useEffect(() => { document.documentElement.lang = lang; document.title = t.page; }, [lang, t]);
   const failed = (e: unknown, s: AbortSignal) => { if (!s.aborted) setState(e instanceof Refused && e.status === 429 ? 'slow' : 'fail'); };
   useEffect(() => {
     if (meta) return;
@@ -56,7 +56,7 @@ export default function App() {
     <div className="page">
       <header>
         <a className="logo" href="/demos/sales/">BILANZ</a><a className="demo" href="/">{t.demo}</a>
-        <div className="seg" role="group" aria-label={t.lang}>{(['ru', 'de'] as const).map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>
+        <div className="seg" role="group" aria-label={t.lang}>{LANGS.map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => { setLang(l); saveLang(l); }}>{l.toUpperCase()}</button>)}</div>
       </header>
       {f && meta && <div className="filters" role="group" aria-label={t.filters}>
         <div className="seg" role="group" aria-label={t.period}>{PRESETS.map(([n, k]) => <button key={n} type="button" aria-pressed={f.preset === n} onClick={() => setF({ ...f, ...preset(meta, n) })}>{t[k]}</button>)}</div>
@@ -103,7 +103,7 @@ function Summary({ r, meta, f, t, lang }: { r: Report; meta: Meta; f: Filter; t:
   const byCat = f.cats.length !== 1, byStore = !byCat && f.stores.length !== 1;
   const parts = (byCat ? r.cats.filter((c) => !f.cats.length || f.cats.includes(c.id)) : byStore ? r.stores.filter((s) => !f.stores.length || f.stores.includes(s.id)) : r.products.map((p) => ({ id: p.sku, now: p.revenue, prev: p.prev }))).map((p) => ({ id: p.id, diff: p.now - p.prev }));
   const best = parts.length > 1 && d !== null ? parts.sort((a, b) => (b.diff - a.diff) * (d >= 0 ? 1 : -1))[0] : undefined;
-  const name = best && (byCat ? meta.cats : byStore ? meta.stores : r.products.map((p) => ({ id: p.sku, ru: p.ru, de: p.de }))).find((n) => n.id === best.id)?.[lang];
+  const name = best && (byCat ? meta.cats : byStore ? meta.stores : r.products.map((p) => ({ id: p.sku, ru: p.ru, de: p.de, en: p.en }))).find((n) => n.id === best.id)?.[lang];
   const avg = (k: 'now' | 'prev') => orders[k] ? revenue[k] / orders[k] : 0, margin = (k: 'now' | 'prev') => revenue[k] ? 1 - cost[k] / revenue[k] : 0;
   const mp = (margin('now') - margin('prev')) * 100, flat = Math.abs(mp) < .05;
   return (
@@ -113,7 +113,7 @@ function Summary({ r, meta, f, t, lang }: { r: Report; meta: Meta; f: Filter; t:
       <dl>
         <div><dt>{t.orders}</dt><dd>{num(orders.now, lang)}</dd><dd><Delta {...orders} t={t} lang={lang} /></dd></div>
         <div><dt>{t.avg}</dt><dd>{euro(avg('now'), lang)}</dd><dd><Delta now={avg('now')} prev={avg('prev')} t={t} lang={lang} /></dd></div>
-        <div><dt>{t.margin}</dt><dd>{percent(margin('now'), lang, false)}</dd><dd><span className={`delta ${flat || !revenue.prev ? '' : mp > 0 ? 'up' : 'down'}`}>{revenue.prev ? <>{!flat && <Arrow down={mp < 0} />}{new Intl.NumberFormat(lang, { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(mp)} {t.pp}</> : '—'}</span></dd></div>
+        <div><dt>{t.margin}</dt><dd>{percent(margin('now'), lang, false)}</dd><dd><span className={`delta ${flat || !revenue.prev ? '' : mp > 0 ? 'up' : 'down'}`}>{revenue.prev ? <>{!flat && <Arrow down={mp < 0} />}{new Intl.NumberFormat(locale(lang), { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(mp)} {t.pp}</> : '—'}</span></dd></div>
       </dl>
     </section>
   );

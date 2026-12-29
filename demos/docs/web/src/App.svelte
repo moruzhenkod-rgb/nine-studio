@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { TEXT, type Lang } from './text.ts';
+  import { LANGS, TEXT, firstLang, type Lang } from './text.ts';
 
   type Doc = { id: string; title: string; sections: { title: string; sentences: string[] }[] };
   type Quote = { doc: string; section: number; sentence: number };
@@ -15,7 +15,7 @@
   const MAX = 40_000;
   let saved: string | null = null;
   try { saved = localStorage.getItem(KEY); } catch { /* приватный режим */ }
-  let lang = $state<Lang>(saved === 'de' || (!saved && navigator.language.startsWith('de')) ? 'de' : 'ru');
+  let lang = $state<Lang>(firstLang(saved));
   const t = $derived(TEXT[lang]);
 
   let library = $state<Doc[]>([]);
@@ -96,7 +96,7 @@
   function setLang(l: Lang) {
     lang = l;
     try { localStorage.setItem(KEY, l); } catch { /* приватный режим */ }
-    // Русский и немецкий документы разные, старые цитаты к новому тексту не подходят
+    // Документы на разных языках разные, старые цитаты к новому тексту не подходят
     if (!own) { messages = []; marks = []; previous = ''; }
     loadLibrary();
   }
@@ -151,7 +151,7 @@
   <span class="brand">ZITAT</span>
   <a class="demo" href="/#projects">{t.demo}</a>
   <div class="lang" role="group" aria-label={t.lang}>
-    {#each ['ru', 'de'] as const as l}<button type="button" aria-pressed={lang === l} onclick={() => setLang(l)}>{l.toUpperCase()}</button>{/each}
+    {#each LANGS as l}<button type="button" aria-pressed={lang === l} onclick={() => setLang(l)}>{l.toUpperCase()}</button>{/each}
   </div>
 </header>
 
@@ -184,7 +184,7 @@
                 <button type="button" class="source" title={t.open} onclick={() => show([q, ...m.quotes.filter((x) => x !== q && x.doc === q.doc)])}>{q.from || t.open}</button>
               {/if}
             {/each}
-            <small>{t.time.replace('{n}', (m.ms / 1000).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }))}</small>
+            <small>{t.time.replace('{n}', (m.ms / 1000).toLocaleString(lang === 'en' ? 'en-GB' : lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }))}</small>
           </div>
         {:else}<p class={m.kind}>{m.text}</p>{/if}
       {/each}

@@ -2,6 +2,7 @@ import express, { type Router } from 'express';
 import { AUTO, Orders } from './orders.ts';
 import { checkInitData, guest, sign, verify, type Session } from './session.ts';
 import { Bot } from './bot.ts';
+import { LANGS } from '../shared/menu.ts';
 
 interface Setup { secret: string; url: string; botToken?: string; telegramApi?: string }
 
@@ -47,7 +48,7 @@ export function createCafe({ secret, url, botToken = '', telegramApi }: Setup): 
     if (!mayOrder(req.ip ?? '')) { res.status(429).json({ error: 'too_many' }); return; }
     const made = orders.create(s.id, s.tg ? { ...req.body, manual: false } : req.body);
     if ('error' in made) { res.status(made.error === 'too_many' ? 429 : 400).json(made); return; }
-    if (made.fresh && s.tg && bot) void bot.notify(s.tg, made.order, req.body.lang === 'de' ? 'de' : 'ru', AUTO.ready);
+    if (made.fresh && s.tg && bot) void bot.notify(s.tg, made.order, LANGS.find((l) => l === req.body.lang) ?? 'en', AUTO.ready);
     res.status(made.fresh ? 201 : 200).json({ order: made.order });
   });
   r.post('/orders/:id/advance', (req, res) => {

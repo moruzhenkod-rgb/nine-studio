@@ -17,7 +17,7 @@ export default function App() {
   const [bot, setBot] = useState<string | null>(null);
   const shop = useOrders();
   const t = TEXT[lang];
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { document.documentElement.lang = lang; document.title = t.page; }, [lang, t]);
   useEffect(() => {
     const f = () => setWide(wideQuery.matches && !inTelegram);
     wideQuery.addEventListener('change', f);
@@ -104,7 +104,7 @@ function Phone({ lang, t, setLang, shop, manual, bot }: { lang: M.Lang; t: T; se
             ? <div><h1>PAUZA</h1><a href="/#projects" target={inTelegram ? '_blank' : undefined} rel="noopener">{t.demo}</a></div>
             : <button type="button" className="back" onClick={back}><Icon d="M15 5l-7 7 7 7" />{t.toMenu}</button>}
           <div className="langs" role="group" aria-label={t.lang}>
-            {(['ru', 'de'] as const).map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
+            {M.LANGS.map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
           </div>
         </header>
         {screen.name === 'menu' && <Menu lang={lang} t={t} cart={cart} add={add} open={setOpen} bot={bot}
@@ -258,7 +258,7 @@ function OrderView({ lang, t, order }: { lang: M.Lang; t: T; order: M.Order }) {
 }
 
 function Kitchen({ lang, t, orders, advance, bot }: { lang: M.Lang; t: T; orders: M.Order[]; advance: (id: string) => void; bot: string | null }) {
-  const time = useMemo(() => new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }), [lang]);
+  const time = useMemo(() => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' }), [lang]);
   return (
     <main className="kitchen">
       <div className="kitchen-head"><div><h2>{t.kitchen}</h2><p>{t.kitchenNote}</p></div>{bot && <Qr url={`https://t.me/${bot}?start=site`} t={t} />}</div>

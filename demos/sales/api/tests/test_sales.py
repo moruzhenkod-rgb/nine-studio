@@ -93,4 +93,6 @@ def test_http(orders):
         assert c.get("/api/sales/report", params={**ok, **bad}).status_code == 422
     csv = c.get("/api/sales/export.csv", params=ok)
     assert csv.status_code == 200 and csv.text.startswith("\ufeffТовар;")
+    en = c.get("/api/sales/export.csv", params={**ok, "lang": "en"}).text.splitlines()
+    assert en[0] == "\ufeffProduct,Category,Sold,Revenue (€),Comparison (€)" and all(len(r.split(",")) == 5 for r in en)
     assert c.get("/openapi.json").status_code == 404

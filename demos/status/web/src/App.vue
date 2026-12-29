@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from 'vue';
-import { days, fill, firstLang, saveLang, span, TEXT, when } from './i18n.ts';
+import { LANGS, days, fill, firstLang, locale, saveLang, span, TEXT, when } from './i18n.ts';
 import type { Lang } from './i18n.ts';
 import { loadHistory, setMode, useLive } from './live.ts';
 import type { History, Mode, Note, Range, State } from './live.ts';
@@ -10,7 +10,7 @@ import type { Bar } from './Strip.vue';
 const LINKS: Record<string, string> = { site: '/', korpus: '/demos/konfigurator/', pauza: '/demos/cafe/', kante: '/demos/booking/', bilanz: '/demos/sales/' };
 const RANGES: Range[] = ['hour', 'day', 'quarter'], MODES: Mode[] = ['ok', 'slow', 'off'];
 const lang = ref<Lang>(firstLang()), t = computed(() => TEXT[lang.value]);
-watchEffect(() => { document.documentElement.lang = lang.value; document.title = t.value.page; saveLang(lang.value); });
+watchEffect(() => { document.documentElement.lang = lang.value; document.title = t.value.page; });
 
 const { snap, lab, lost, skew } = useLive();
 const now = ref(Date.now()), clock = window.setInterval(() => { now.value = Date.now(); }, 1000);
@@ -37,7 +37,7 @@ const timing = computed(() => {
   return left < 1000 ? t.value.soon : fill(t.value.checked, { a: span(past, lang.value), b: span(left, lang.value) });
 });
 const certDays = computed(() => snap.value?.cert ? Math.max(0, Math.floor((snap.value.cert - now.value) / 864e5)) : null);
-const ms = (n: number) => `${new Intl.NumberFormat(lang.value).format(n)} ${t.value.ms}`;
+const ms = (n: number) => `${new Intl.NumberFormat(locale(lang.value)).format(n)} ${t.value.ms}`;
 
 function bars(id: string): Bar[] {
   const h = hist.value;
@@ -49,7 +49,7 @@ function bars(id: string): Bar[] {
     return { ms: b.ms, level: b.level, text: b.fails ? fill(t.value.binFail, { t: label, f: b.fails, n: b.total }) : fill(t.value.bin, { t: label, ms: ms(b.ms), n: b.total }) };
   });
 }
-const uptime = (id: string) => { const u = hist.value?.services[id]?.uptime; return u === null || u === undefined ? t.value.noData : new Intl.NumberFormat(lang.value, { style: 'percent', maximumFractionDigits: 2 }).format(Math.floor(u * 1e4) / 1e4); };
+const uptime = (id: string) => { const u = hist.value?.services[id]?.uptime; return u === null || u === undefined ? t.value.noData : new Intl.NumberFormat(locale(lang.value), { style: 'percent', maximumFractionDigits: 2 }).format(Math.floor(u * 1e4) / 1e4); };
 
 const why = (e: string) => t.value.err[e] ?? fill(t.value.http, { n: e.replace('HTTP ', '') });
 const sec = (at: number) => when(at, lang.value, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -70,7 +70,7 @@ async function change(m: Mode) {
   <div class="top" :class="lost ? 'unknown' : overall">
     <header>
       <a class="logo" href="/demos/status/">PULS</a><a class="demo" href="/">{{ t.demo }}</a>
-      <div class="seg" role="group" :aria-label="t.lang"><button v-for="l in (['ru', 'de'] as const)" :key="l" type="button" :aria-pressed="lang === l" @click="lang = l">{{ l.toUpperCase() }}</button></div>
+      <div class="seg" role="group" :aria-label="t.lang"><button v-for="l in LANGS" :key="l" type="button" :aria-pressed="lang === l" @click="lang = l; saveLang(l)">{{ l.toUpperCase() }}</button></div>
     </header>
     <h1 role="status">{{ title }}</h1>
     <p class="timing">{{ timing }}</p>

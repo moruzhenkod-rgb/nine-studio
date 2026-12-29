@@ -3,7 +3,7 @@ export type Doc = { id: string; title: string; sections: Section[] };
 
 const LONG = 500;
 // После этих сокращений предложение не заканчивается
-const SHORT = /(?:^|[\s(])(?:z\.\s?B|d\.\s?h|u\.\s?a|bzw|ca|Nr|Abs|Art|Str|Dr|Prof|inkl|ggf|evtl|т\.\s?е|т\.\s?к|т\.\s?д|т\.\s?п|г|ул|д|ст|п|руб|стр|см|др|проф|\p{L})\.$/u;
+const SHORT = /(?:^|[\s(])(?:z\.\s?B|d\.\s?h|u\.\s?a|bzw|ca|Nr|Abs|Art|Str|Dr|Prof|inkl|ggf|evtl|e\.\s?g|i\.\s?e|approx|Mr|Mrs|Ms|vs|т\.\s?е|т\.\s?к|т\.\s?д|т\.\s?п|г|ул|д|ст|п|руб|стр|см|др|проф|\p{L})\.$/u;
 // «31. März», «am 3. und 4.»: точка после числа, а не конец предложения
 const DATE = /^(?:\p{Ll}|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)/u;
 

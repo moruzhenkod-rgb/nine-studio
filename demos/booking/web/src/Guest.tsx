@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as api from './api.ts';
-import { clock, fill, fmt, weekday } from './i18n.ts';
+import { clock, fill, fmt, price, weekday } from './i18n.ts';
 import { Face } from './Face.tsx';
 import type { Common } from './App.tsx';
 
@@ -68,7 +68,7 @@ export function Guest({ t, lang, salon, date, setDate, version, last }: Common) 
       <section className={`card ticket ${mine.state ?? ''}`} role="status">
         <h2>{gone ? t.gone : mine.state === 'MOVED' ? t.moved : t.done}</h2>
         <div className="when" key={`${mine.start}${mine.masterId}`}><b>{clock(mine.start)}</b><span>{fmt(mine.date, lang, { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
-        <div className="who"><Face id={m.id} /><span><b>{s[lang]}</b>{fill(t.with, { m: m.name })}, {s.price} €</span></div>
+        <div className="who"><Face id={m.id} /><span><b>{s[lang]}</b>{fill(t.with, { m: m.name })}, {price(s.price, lang)}</span></div>
         <button type="button" className="solid" onClick={() => setMine(null)}>{t.again}</button>
         {!gone && <button type="button" className="plain" onClick={() => api.cancel(mine).catch((e) => setError(t.err[e.code] ?? t.errOther))}>{t.cancel}</button>}
         {error && <p className="error">{error}</p>}
@@ -86,7 +86,7 @@ export function Guest({ t, lang, salon, date, setDate, version, last }: Common) 
         <h2>{t.title}</h2>
         <fieldset><legend>{t.service}</legend>
           <div className="services">{salon.services.map((s) => (
-            <button key={s.id} type="button" aria-pressed={s.id === serviceId} onClick={() => choose(s.id)}><b>{s[lang]}</b><span>{s.minutes} {t.min}</span><span className="cost">{s.price} €</span></button>
+            <button key={s.id} type="button" aria-pressed={s.id === serviceId} onClick={() => choose(s.id)}><b>{s[lang]}</b><span>{s.minutes} {t.min}</span><span className="cost">{price(s.price, lang)}</span></button>
           ))}</div>
         </fieldset>
         <fieldset><legend>{t.master}</legend>

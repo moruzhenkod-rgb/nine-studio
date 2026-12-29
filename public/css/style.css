@@ -295,6 +295,10 @@ textarea.input { resize: vertical; min-height: 110px; }
 }
 @media (max-width: 760px) {
   .burger { display: flex; }
+  .logo { white-space: nowrap; }
+  .header__inner { gap: 12px; }
+  .header__tools { gap: 8px; }
+  .lang__btn { padding: 5px 9px; }
   .nav {
     position: absolute; top: 72px; left: 0; right: 0;
     flex-direction: column; gap: 4px; margin: 0; padding: 12px 20px 20px;
@@ -329,7 +333,7 @@ textarea.input { resize: vertical; min-height: 110px; }
 .legal-head__inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .legal { padding: clamp(36px, 6vw, 72px) 0 72px; }
 .legal article { max-width: 68ch; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
-html[lang="de"] .legal article[lang="ru"], html[lang="ru"] .legal article[lang="de"] { display: none; }
+html[lang="de"] .legal article:not([lang="de"]), html[lang="ru"] .legal article:not([lang="ru"]), html[lang="en"] .legal article:not([lang="en"]) { display: none; }
 .legal h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 900; letter-spacing: -.03em; line-height: 1.05; margin-bottom: 24px; hyphens: auto; }
 .legal h2 { font-size: 22px; margin: 40px 0 10px; }
 .legal p, .legal li { margin: 0 0 12px; }

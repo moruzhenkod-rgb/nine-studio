@@ -1,4 +1,5 @@
-export type Lang = 'ru' | 'de';
+export const LANGS = ['ru', 'de', 'en'] as const;
+export type Lang = (typeof LANGS)[number];
 const ru = {
   page: 'ZITAT — чат по документам', demo: 'Демо-проект Nine Studio', lang: 'Язык', chat: 'Чат', docs: 'Документ', view: 'Что показать',
   title: 'Спросите документ', intro: 'Ответ будет цитатой из текста, а место в документе подсветится. Если ответа в документе нет, чат так и скажет.',
@@ -21,4 +22,25 @@ const de: typeof ru = {
   err: { LIMIT: 'Zu viele Fragen hintereinander. Bitte eine Minute warten.', BUSY: 'Gerade kommen viele Fragen. Bitte in ein paar Sekunden erneut versuchen.', LONG: 'Der Text ist zu lang: höchstens 40.000 Zeichen.', EMPTY: 'In der Datei wurde kein Text gefunden. Vielleicht ist es ein Scan.', GONE: 'Ihr Dokument wurde schon gelöscht. Bitte fügen Sie es erneut hinzu.', FILE: 'Diese Datei konnte nicht gelesen werden.', FAIL: 'Das hat nicht geklappt. Bitte erneut versuchen.' },
   how: 'So funktioniert es', howText: 'Zwei offene Modelle laufen auf diesem Server. Das erste findet inhaltlich passende Abschnitte, das zweite entscheidet, ob dort die Antwort steht. Die Antwort wird nicht erfunden: Es sind immer Zeilen aus dem Dokument. Fragen werden nicht gespeichert.',
 };
-export const TEXT = { ru, de };
+const en: typeof ru = {
+  page: 'ZITAT — chat with documents', demo: 'Demo project by Nine Studio', lang: 'Language', chat: 'Chat', docs: 'Document', view: 'View',
+  title: 'Ask the document', intro: 'The answer is a quote from the text, and its place in the document is highlighted. If the document has no answer, the chat says so.',
+  try: 'For example', ask: ['How much holiday do I get?', 'My coffee is bitter, what should I do?', 'Can I cancel my booking for free?', 'Can I bring my dog?'],
+  field: 'Your question', send: 'Ask', thinking: 'Reading the document…', first: 'The first answer takes a few seconds because the model is loading.',
+  maybe: 'There is no exact answer. This might help:', none: 'The document does not answer this question.', noneAll: 'These documents do not answer this question.', open: 'Show in document', time: '{n} s',
+  files: 'Documents', invented: 'The company and the documents are invented.', own: 'Your own document', ownDrop: 'Remove document', ownText: 'PDF, TXT or MD, up to 40,000 characters. The file stays with you, only the text is sent to the server. It is kept in memory and deleted after half an hour.',
+  pick: 'Choose a file', paste: 'or paste text', pasteTitle: 'My text', add: 'Add', reading: 'Reading the text…', added: 'Done. Your questions now go to the document “{t}”.', back: 'Your questions go to the three documents again.', remove: 'Delete', close: 'Close',
+  err: { LIMIT: 'Too many questions in a row. Please wait a minute.', BUSY: 'There are many questions right now. Please try again in a few seconds.', LONG: 'The text is too long: 40,000 characters at most.', EMPTY: 'No text was found in the file. It may be a scan.', GONE: 'Your document has already been deleted. Please add it again.', FILE: 'This file could not be read.', FAIL: 'That did not work. Please try again.' },
+  how: 'How it works', howText: 'Two open models run on this server. The first finds sections with a matching meaning, the second decides whether they contain the answer. Answers are never made up: they are always lines from the document. Questions are not stored.',
+};
+export const TEXT = { ru, de, en };
+/** Выбранный раньше язык, потом первый подходящий язык браузера, иначе английский. Правило общее с сайтом (public/js/i18n.js) */
+export function firstLang(saved: string | null): Lang {
+  for (const name of [saved, ...(navigator.languages ?? [navigator.language])]) {
+    const l = name?.slice(0, 2).toLowerCase() ?? '';
+    const known = LANGS.find((x) => x === l);
+    if (known) return known;
+    if (['uk', 'be', 'kk'].includes(l)) return 'ru';
+  }
+  return 'en';
+}

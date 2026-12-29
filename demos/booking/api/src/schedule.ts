@@ -8,16 +8,16 @@ export const DAYS_AHEAD = 14;
 const LEAD = 20; // записаться можно не позже чем за 20 минут
 const MAX_OWN = 40;
 
-export interface Service { id: string; ru: string; de: string; minutes: number; price: number }
+export interface Service { id: string; ru: string; de: string; en: string; minutes: number; price: number }
 export interface Master { id: string; name: string; skills: string[]; dayOff: number; lunch: number }
 export interface Appointment { id: string; date: string; start: number; minutes: number; serviceId: string; masterId: string; guest: string; own: boolean }
 
 export const SERVICES: Service[] = [
-  { id: 'cut', ru: 'Стрижка', de: 'Haarschnitt', minutes: 60, price: 38 },
-  { id: 'machine', ru: 'Стрижка машинкой', de: 'Maschinenschnitt', minutes: 30, price: 24 },
-  { id: 'beard', ru: 'Борода', de: 'Bart', minutes: 30, price: 22 },
-  { id: 'both', ru: 'Стрижка и борода', de: 'Haarschnitt und Bart', minutes: 90, price: 55 },
-  { id: 'kids', ru: 'Детская стрижка', de: 'Kinderhaarschnitt', minutes: 30, price: 26 },
+  { id: 'cut', ru: 'Стрижка', de: 'Haarschnitt', en: 'Haircut', minutes: 60, price: 38 },
+  { id: 'machine', ru: 'Стрижка машинкой', de: 'Maschinenschnitt', en: 'Clipper cut', minutes: 30, price: 24 },
+  { id: 'beard', ru: 'Борода', de: 'Bart', en: 'Beard', minutes: 30, price: 22 },
+  { id: 'both', ru: 'Стрижка и борода', de: 'Haarschnitt und Bart', en: 'Haircut and beard', minutes: 90, price: 55 },
+  { id: 'kids', ru: 'Детская стрижка', de: 'Kinderhaarschnitt', en: 'Kids’ haircut', minutes: 30, price: 26 },
 ];
 export const MASTERS: Master[] = [
   { id: 'lev', name: 'Lev', skills: ['cut', 'machine', 'beard', 'both'], dayOff: 1, lunch: 13 * 60 },

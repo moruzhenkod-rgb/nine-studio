@@ -47,17 +47,51 @@ const de: Record<Key, string> = {
   demoNote: 'Dies ist eine Demo: Bestellen ist nicht möglich, die Preise sind Richtwerte.',
   no3d: 'Der Browser konnte 3D nicht anzeigen. Einstellungen, Preis und Stückliste funktionieren.',
 };
+const en: Record<Key, string> = {
+  title: 'KORPUS — furniture configurator', demo: 'Demo project', home: 'Nine Studio',
+  presets: 'Start from a preset', living: 'Living room', media: 'TV unit', library: 'Library', hall: 'Hallway',
+  size: 'Size', width: 'Width', height: 'Height', depth: 'Depth', cm: 'cm',
+  cells: 'Sections', cols: 'Columns', rows: 'Rows', less: 'Less', more: 'More',
+  cellsHint: 'Tap a section in the plan or directly on the furniture.',
+  cell: 'Row {r}, section {c}', open: 'Open', door: 'Door', glass: 'Glass', drawer: 'Drawer',
+  rowFill: 'Same for whole row', close: 'Close',
+  finish: 'Finish', body: 'Body', front: 'Fronts',
+  oak: 'Oak', walnut: 'Walnut', white: 'White', graphite: 'Graphite', sage: 'Sage', clay: 'Terracotta',
+  details: 'Details', base: 'Base', plinth: 'Plinth', legs: 'Legs', wall: 'Wall-mounted',
+  handle: 'Handles', bar: 'Bar', knob: 'Knob', push: 'No handles',
+  led: 'Lighting', ledNote: 'The room turns to evening', assembly: 'Delivery and assembly', assemblyNote: '12% of the price, at least €79',
+  sag: 'A {w} cm shelf will sag under books. Better no wider than 80 cm.', sagFix: 'Add a divider',
+  total: 'Price incl. VAT', weight: 'Weight', kg: 'kg', spec: 'Parts and price', share: 'Link', shared: 'Link copied', shareFail: 'Copy the address from the address bar',
+  viewOpen: 'Open doors', viewClose: 'Close doors', viewDims: 'Dimensions', viewDecor: 'Books and vases', photo: 'Save photo', undo: 'Undo', wallColor: 'Wall colour',
+  specTitle: 'Parts list', part: 'Part', qty: 'Qty', dims: 'Size, mm', material: 'Material', csv: 'Download table', priceTitle: 'How the price is made up',
+  side: 'Side panel', horizontal: 'Top and bottom', divider: 'Divider', shelf: 'Shelf', back: 'Back panel', p_door: 'Door', glassDoor: 'Glass door', drawerFront: 'Drawer front', drawerBox: 'Drawer box (base)', p_plinth: 'Plinth',
+  hdf: 'HDF', m_glass: 'Glass', birch: 'Birch',
+  l_body: 'Body', l_fronts: 'Fronts', l_hardware: 'Hardware', l_base: 'Base', l_led: 'Lighting', l_work: 'Cutting and labour', l_assembly: 'Delivery and assembly',
+  demoNote: 'This is a demo: you cannot place an order and the prices are approximate.',
+  no3d: 'Your browser could not show 3D. Settings, price and parts list still work.',
+};
 
 const STORE = 'ninetasks.lang'; // тот же ключ, что на сайте Nine Studio: язык переходит вместе с гостем
-const read = () => { try { return localStorage.getItem(STORE); } catch { return null; } };
-export type Lang = 'ru' | 'de';
-const first = read() ?? navigator.language.slice(0, 2);
-export const lang = ref<Lang>(first === 'de' ? 'de' : 'ru');
+export type Lang = 'ru' | 'de' | 'en';
+export const LANGS = ['ru', 'de', 'en'] as const;
+/** Язык, выбранный раньше; иначе первый подходящий язык браузера; иначе английский. Правило общее с сайтом (public/js/i18n.js) */
+function firstLang(): Lang {
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(STORE); } catch { /* приватный режим */ }
+  for (const name of [saved, ...(navigator.languages ?? [navigator.language])]) {
+    const l = name?.slice(0, 2).toLowerCase() ?? '';
+    const known = LANGS.find((x) => x === l);
+    if (known) return known;
+    if (['uk', 'be', 'kk'].includes(l)) return 'ru';
+  }
+  return 'en';
+}
+export const lang = ref<Lang>(firstLang());
 export function setLang(l: Lang) {
   lang.value = l;
   try { localStorage.setItem(STORE, l); } catch { /* приватный режим */ }
 }
 export const t = (k: Key, vars: Record<string, string | number> = {}) =>
-  (lang.value === 'de' ? de : ru)[k].replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? ''));
-export const euro = computed(() => new Intl.NumberFormat(lang.value === 'de' ? 'de-DE' : 'ru-RU', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }));
+  ({ ru, de, en })[lang.value][k].replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? ''));
+export const euro = computed(() => new Intl.NumberFormat({ ru: 'ru-RU', de: 'de-DE', en: 'en-GB' }[lang.value], { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }));
 watchEffect(() => { document.documentElement.lang = lang.value; document.title = t('title'); });

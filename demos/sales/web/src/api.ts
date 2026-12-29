@@ -1,14 +1,14 @@
 import { between, shift } from './i18n.ts';
 
-export type Named = { id: string; ru: string; de: string };
+export type Named = { id: string; ru: string; de: string; en: string };
 export type Meta = { first: string; last: string; stores: Named[]; cats: Named[]; orders: number };
 export type Pair = { now: number; prev: number };
 export type Point = { day: string } & Pair;
-export type Product = { sku: string; cat: string; ru: string; de: string; qty: number; revenue: number; prev: number };
+export type Product = { sku: string; cat: string; ru: string; de: string; en: string; qty: number; revenue: number; prev: number };
 export type Report = {
   from: string; to: string; prevFrom: string; prevTo: string; smooth: boolean; ms: number; cached: boolean;
   kpi: { revenue: Pair; cost: Pair; orders: Pair }; series: Point[]; cats: ({ id: string } & Pair)[]; stores: ({ id: string } & Pair)[];
-  products: Product[]; heat: number[][]; events: { day: string; ru: string; de: string }[];
+  products: Product[]; heat: number[][]; events: { day: string; ru: string; de: string; en: string }[];
 };
 export type Filter = { preset: number; from: string; to: string; compare: 'year' | 'prev'; stores: string[]; cats: string[] };
 

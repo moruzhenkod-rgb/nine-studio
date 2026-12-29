@@ -5,6 +5,7 @@ export class ServiceModel {
   @Field(() => ID) id!: string;
   @Field() ru!: string;
   @Field() de!: string;
+  @Field() en!: string;
   @Field(() => Int) minutes!: number;
   @Field(() => Int) price!: number;
 }

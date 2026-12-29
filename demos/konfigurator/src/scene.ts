@@ -362,11 +362,11 @@ export class FurnitureScene {
     if (!force && key === this.fitKey) return;
     const first = !this.fitKey;
     this.fitKey = key;
-    const target = new THREE.Vector3(0, ((lift + top) / 2 + 2) * U, c.depth * 0.5 * U);
+    const narrow = this.camera.aspect < 1.1; // на телефоне сверху подпись и языки: мебель чуть ниже
+    const target = new THREE.Vector3(0, ((lift + top) / 2 + (narrow ? 17 : 2)) * U, c.depth * 0.5 * U);
     const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const narrow = this.camera.aspect < 1.1;
     const halfW = (c.width / 2 + (narrow ? 22 : 34)) * U;
-    const halfH = ((top - lift) / 2 + (narrow ? 22 : 46)) * U;
+    const halfH = ((top - lift) / 2 + (narrow ? 36 : 46)) * U;
     const dist = Math.max(halfH / tan, halfW / (tan * this.camera.aspect), 1.7) + c.depth * U * 0.8;
     const dir = first ? new THREE.Vector3(0.36, 0.13, 1) : this.camera.position.clone().sub(this.controls.target);
     const pos = target.clone().add(dir.normalize().multiplyScalar(dist));
